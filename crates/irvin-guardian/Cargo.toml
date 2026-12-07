@@ -1,0 +1,48 @@
+[package]
+name = "irvin-guardian"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Fail-closed rule enforcement engine — intercepts every code mutation before disk, validates against regex patterns, AST queries, and LSP diagnostics to block unsafe autonomous edits"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_guardian"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-core = { workspace = true }
+irvin-graph = { workspace = true }
+irvin-memory = { workspace = true }
+irvin-git = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+parking_lot = { workspace = true }
+serde_yaml = { workspace = true }
+tracing = {workspace = true}
+thiserror = {workspace = true}
+anyhow = {workspace = true}
+regex = {workspace = true}
+tokio-util = {workspace = true}
+tree-sitter = { workspace = true }
+glob-match = { version = "0.2" }
+
+[dev-dependencies]
+irvin-inference = { path = "../irvin-inference", version = "1.0.0" }
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = { workspace = true }
+git2 = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

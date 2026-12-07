@@ -1,0 +1,64 @@
+[package]
+name = "irvin-planner"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Autonomous task planner — generates execution DAGs from natural-language goals, orchestrates multi-step workflows, coordinates tool usage, and tracks plan convergence against verification thresholds"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_planner"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-core = { workspace = true }
+irvin-graph = { workspace = true }
+irvin-codegen = { workspace = true }
+irvin-guardian = { workspace = true }
+irvin-lsp = { workspace = true }
+irvin-sandbox = { workspace = true }
+irvin-healer = { workspace = true }
+irvin-providers = { workspace = true }
+irvin-stats = { workspace = true }
+irvin-git = { workspace = true }
+irvin-context = { workspace = true }
+irvin-skills = { workspace = true }
+irvin-workspace = { workspace = true }
+irvin-changelog = { workspace = true }
+irvin-pipeline = { workspace = true }
+irvin-storage = { workspace = true }
+irvin-inference = { workspace = true }
+irvin-memory = { workspace = true }
+irvin-config = { workspace = true }
+irvin-search = { workspace = true }
+dashmap = { workspace = true }
+rusqlite = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+uuid = { workspace = true, features = ["v4"] }
+lsp-types = { workspace = true }
+regex = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+async-trait = { workspace = true }
+tempfile = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+futures = { workspace = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

@@ -1,0 +1,46 @@
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.exe
+target/
+# Dependencies
+**/node_modules/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/.mypy_cache/
+**/.pytest_cache/
+**/.gradle/
+**/vendor/
+**/deps/
+**/pkg/
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+*.swo
+# Environment
+.env
+.env.local
+.env.*
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+# Coverage
+coverage/
+htmlcov/
+.coverage
+# Rust-specific
+Cargo.lock
+**/target/
+**/*.rs.bk
+**/*.rlib
+**/*.so
+**/*.dylib
+**/*.dSYM/

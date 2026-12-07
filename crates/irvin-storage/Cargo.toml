@@ -1,0 +1,52 @@
+[package]
+name = "irvin-storage"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Multi-backend storage layer — Redis connection pooling with in-memory DashMap caching, bincode serialization, circuit breaker protection, and multi-tenant workspace isolation"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[features]
+default = ["std"]
+std = []
+full = ["std"]
+circuit-breaker = ["irvin-core/circuit-breaker"]
+
+[dependencies]
+irvin-core = { workspace = true, features = ["full"] }
+irvin-config = { workspace = true }
+rusqlite = { workspace = true, features = ["bundled", "functions"] }
+redis = { workspace = true, features = ["tokio-comp", "connection-manager", "bytes"] }
+bb8-redis = {workspace = true}
+bb8 = {workspace = true}
+dashmap = {workspace = true}
+parking_lot = {workspace = true}
+tokio = { workspace = true, features = ["full"] }
+async-trait = {workspace = true}
+bincode = {workspace = true}
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+ndarray = { workspace = true, features = ["serde"] }
+tracing = {workspace = true, features = ["attributes"]}
+thiserror = {workspace = true}
+rand = {workspace = true}
+anyhow = {workspace = true}
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+tempfile = { workspace = true }
+uuid = { workspace = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

@@ -1,0 +1,347 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-01-15T00:00:00Z",
+  "signature": null,
+  "defaults": {
+    "refresh_interval_hours": 6,
+    "request_timeout_secs": 120,
+    "max_retries": 3,
+    "stream_done_markers": { "openai": "[DONE]" }
+  },
+  "providers": [
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "protocol": "openai_compatible",
+      "enabled": true,
+      "priority": 10,
+      "base_url": "https://api.openai.com/v1",
+      "endpoint_path": "/chat/completions",
+      "stream_endpoint_path": "/chat/completions",
+      "list_models_endpoint": "/models",
+      "auth": {
+        "kind": "bearer",
+        "env_var": "IRVIN_OPENAI_KEY",
+        "keyring_name": "openai"
+      },
+      "default_headers": {
+        "Content-Type": "application/json"
+      },
+      "chat_overrides": {
+        "system_as_message": true,
+        "tool_format": "openai",
+        "supports_response_format_json": true,
+        "supports_response_format_schema": true,
+        "supports_cache_control": false
+      },
+      "models": [
+        {
+          "id": "gpt-4o",
+          "name": "GPT-4o",
+          "aliases": ["gpt-4o-2024-08-06"],
+          "max_context": 128000,
+          "max_output": 16384,
+          "supports_tools": true,
+          "supports_streaming": true,
+          "supports_vision": true,
+          "supports_web_search": false,
+          "input_cost_per_1m": 2.50,
+          "output_cost_per_1m": 10.00,
+          "knowledge_cutoff": "2024-06-01",
+          "release_date": "2024-08-06"
+        },
+        {
+          "id": "gpt-4-turbo",
+          "name": "GPT-4 Turbo",
+          "aliases": ["gpt-4-0125-preview"],
+          "max_context": 128000,
+          "max_output": 4096,
+          "supports_tools": true,
+          "supports_streaming": true,
+          "supports_vision": true,
+          "supports_web_search": false,
+          "input_cost_per_1m": 10.00,
+          "output_cost_per_1m": 30.00,
+          "knowledge_cutoff": "2024-01-01",
+          "release_date": "2024-01-25"
+        }
+      ]
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "protocol": "openai_compatible",
+      "enabled": true,
+      "priority": 30,
+      "base_url": "https://api.deepseek.com",
+      "endpoint_path": "/v1/chat/completions",
+      "stream_endpoint_path": "/v1/chat/completions",
+      "list_models_endpoint": "/models",
+      "auth": {
+        "kind": "bearer",
+        "env_var": "IRVIN_DEEPSEEK_KEY",
+        "keyring_name": "deepseek"
+      },
+      "default_headers": {
+        "Content-Type": "application/json"
+      },
+      "chat_overrides": {
+        "system_as_message": true,
+        "tool_format": "openai",
+        "reasoning_content_field": "reasoning_content",
+        "supports_response_format_json": true,
+        "supports_response_format_schema": false,
+        "supports_cache_control": false
+      },
+      "models": [
+        {
+          "id": "deepseek-chat",
+          "name": "DeepSeek Chat",
+          "aliases": ["deepseek-v3"],
+          "max_context": 128000,
+          "max_output": 8192,
+          "supports_tools": true,
+          "supports_streaming": true,
+          "supports_vision": false,
+          "supports_web_search": false,
+          "input_cost_per_1m": 0.14,
+          "output_cost_per_1m": 0.28,
+          "knowledge_cutoff": "2024-06-01",
+          "release_date": "2024-06-01"
+        },
+        {
+          "id": "deepseek-reasoner",
+          "name": "DeepSeek Reasoner",
+          "aliases": ["deepseek-r1"],
+          "max_context": 64000,
+          "max_output": 8192,
+          "supports_tools": false,
+          "supports_streaming": true,
+          "supports_vision": false,
+          "supports_web_search": false,
+          "input_cost_per_1m": 0.55,
+          "output_cost_per_1m": 2.19,
+          "cache_read_cost_per_1m": 0.14,
+          "knowledge_cutoff": "2024-06-01",
+          "release_date": "2024-06-01"
+        }
+      ]
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "protocol": "anthropic",
+      "enabled": true,
+      "priority": 10,
+      "base_url": "https://api.anthropic.com",
+      "endpoint_path": "/v1/messages",
+      "auth": {
+        "kind": "header",
+        "header_name": "x-api-key",
+        "env_var": "IRVIN_ANTHROPIC_KEY",
+        "keyring_name": "anthropic"
+      },
+      "default_headers": {
+        "anthropic-version": "2023-06-01",
+        "Content-Type": "application/json"
+      },
+      "chat_overrides": {
+        "system_as_message": false,
+        "tool_format": "anthropic",
+        "thinking_field": "thinking",
+        "supports_cache_control": true,
+        "beta_headers": []
+      },
+      "models": [
+        {
+          "id": "claude-sonnet-4-20250514",
+          "name": "Claude Sonnet 4",
+          "aliases": ["claude-sonnet-4"],
+          "max_context": 200000,
+          "max_output": 128000,
+          "supports_tools": true,
+          "supports_streaming": true,
+          "supports_vision": true,
+          "supports_web_search": false,
+          "input_cost_per_1m": 3.00,
+          "output_cost_per_1m": 15.00,
+          "cache_read_cost_per_1m": 0.30,
+          "knowledge_cutoff": "2024-06-01",
+          "release_date": "2025-05-14"
+        },
+        {
+          "id": "claude-opus-4-20250514",
+          "name": "Claude Opus 4",
+          "aliases": ["claude-opus-4"],
+          "max_context": 200000,
+          "max_output": 128000,
+          "supports_tools": true,
+          "supports_streaming": true,
+          "supports_vision": true,
+          "supports_web_search": false,
+          "input_cost_per_1m": 15.00,
+          "output_cost_per_1m": 75.00,
+          "cache_read_cost_per_1m": 1.50,
+          "knowledge_cutoff": "2024-06-01",
+          "release_date": "2025-05-14"
+        }
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "protocol": "gemini",
+      "enabled": true,
+      "priority": 20,
+      "base_url": "https://generativelanguage.googleapis.com/v1beta",
+      "endpoint_path": "/models/{model}:generateContent",
+      "stream_endpoint_path": "/models/{model}:streamGenerateContent?alt=sse",
+      "list_models_endpoint": "/models",
+      "auth": {
+        "kind": "query_param",
+        "param_name": "key",
+        "env_var": "IRVIN_GEMINI_KEY",
+        "keyring_name": "gemini"
+      },
+      "default_headers": {
+        "Content-Type": "application/json"
+      },
+      "chat_overrides": {
+        "system_as_message": false,
+        "tool_format": "gemini",
+        "thinking_field": "thinkingConfig",
+        "supports_response_format_schema": true,
+        "auto_cache_threshold_tokens": 4000
+      },
+      "models": [
+        {
+          "id": "gemini-2.0-flash",
+          "name": "Gemini 2.0 Flash",
+          "aliases": ["gemini-2.0-flash-exp"],
+          "max_context": 1048576,
+          "max_output": 8192,
+          "supports_tools": true,
+          "supports_streaming": true,
+          "supports_vision": true,
+          "supports_web_search": true,
+          "input_cost_per_1m": 0.10,
+          "output_cost_per_1m": 0.40,
+          "cache_read_cost_per_1m": 0.025,
+          "knowledge_cutoff": "2024-06-01",
+          "release_date": "2024-12-01"
+        },
+        {
+          "id": "gemini-2.0-pro",
+          "name": "Gemini 2.0 Pro",
+          "aliases": [],
+          "max_context": 2097152,
+          "max_output": 8192,
+          "supports_tools": true,
+          "supports_streaming": true,
+          "supports_vision": true,
+          "supports_web_search": true,
+          "input_cost_per_1m": 2.00,
+          "output_cost_per_1m": 8.00,
+          "cache_read_cost_per_1m": 0.50,
+          "knowledge_cutoff": "2024-06-01",
+          "release_date": "2024-12-01"
+        }
+      ]
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "protocol": "openai_compatible",
+      "enabled": true,
+      "priority": 40,
+      "base_url": "https://openrouter.ai/api/v1",
+      "endpoint_path": "/chat/completions",
+      "stream_endpoint_path": "/chat/completions",
+      "auth": {
+        "kind": "bearer",
+        "env_var": "IRVIN_OPENROUTER_KEY",
+        "keyring_name": "openrouter"
+      },
+      "default_headers": {
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://irvin.ai",
+        "X-Title": "Irvin SDK"
+      },
+      "chat_overrides": {
+        "system_as_message": true,
+        "tool_format": "openai",
+        "supports_response_format_json": true,
+        "fallback_models": []
+      },
+      "models": []
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen (Alibaba)",
+      "protocol": "openai_compatible",
+      "enabled": true,
+      "priority": 50,
+      "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "endpoint_path": "/chat/completions",
+      "stream_endpoint_path": "/chat/completions",
+      "auth": {
+        "kind": "bearer",
+        "env_var": "IRVIN_QWEN_KEY",
+        "keyring_name": "qwen"
+      },
+      "default_headers": {
+        "Content-Type": "application/json"
+      },
+      "chat_overrides": {
+        "system_as_message": true,
+        "tool_format": "openai",
+        "supports_response_format_json": true,
+        "supports_cache_control": false
+      },
+      "models": [
+        {
+          "id": "qwen-plus",
+          "name": "Qwen Plus",
+          "aliases": [],
+          "max_context": 131072,
+          "max_output": 8192,
+          "supports_tools": true,
+          "supports_streaming": true,
+          "supports_vision": true,
+          "supports_web_search": false,
+          "input_cost_per_1m": 0.80,
+          "output_cost_per_1m": 2.40,
+          "knowledge_cutoff": "2024-06-01",
+          "release_date": "2024-06-01"
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama (Local)",
+      "protocol": "openai_compatible",
+      "enabled": true,
+      "priority": 100,
+      "base_url_env": "IRVIN_OLLAMA_URL",
+      "base_url": "http://localhost:11434/v1",
+      "endpoint_path": "/chat/completions",
+      "stream_endpoint_path": "/chat/completions",
+      "auth": {
+        "kind": "none"
+      },
+      "default_headers": {
+        "Content-Type": "application/json"
+      },
+      "chat_overrides": {
+        "system_as_message": true,
+        "tool_format": "openai",
+        "supports_response_format_json": false
+      },
+      "dynamic_models": {
+        "source": "ollama_tags",
+        "list_endpoint": "http://localhost:11434/api/tags"
+      },
+      "models": []
+    }
+  ]
+}

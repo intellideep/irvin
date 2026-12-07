@@ -1,0 +1,282 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/irvin-core",
+    "crates/irvin-inference",
+    "crates/irvin-graph",
+    "crates/irvin-storage",
+    "crates/irvin-pipeline",
+    "crates/irvin-telemetry",
+    "crates/irvin-sdk",
+    "crates/irvin-license",
+    "crates/irvin-sandbox",
+    "crates/irvin-github",
+    "crates/irvin-config",
+    "crates/irvin-contracts",
+    "crates/irvin-workspace",
+    "crates/irvin-skills",
+    "crates/irvin-stats",
+    "crates/irvin-providers",
+    "crates/irvin-codegen",
+    "crates/irvin-memory",
+    "crates/irvin-context",
+    "crates/irvin-guardian",
+    "crates/irvin-risk",
+    "crates/irvin-planner",
+    "crates/irvin-loops",
+    "crates/irvin-healer",
+    "crates/irvin-swarm",
+    "crates/irvin-mcp",
+    "crates/irvin-changelog",
+    "crates/irvin-security",
+    "crates/irvin-historian",
+    "crates/irvin-search",
+    "crates/irvin-engine",
+    "crates/irvin-engram",
+    "crates/irvin-git",
+    "crates/irvin-lsp",
+]
+
+[workspace.dependencies]
+# Core ML/AI runtime
+ort = {version = "=2.0.0-rc.11", features = ["ndarray", "load-dynamic"]}
+ndarray = { version = "0.17", features = ["serde"] }
+tokenizers = {version = "0.19", default-features = false, features = ["onig"]}
+
+# Graph & Code analysis
+petgraph = {version = "0.6", features = ["serde-1"]}
+tree-sitter = {version = "0.24"}
+tree-sitter-python = {version = "0.23"}
+tree-sitter-javascript = {version = "0.23"}
+tree-sitter-typescript = {version = "0.23"}
+tree-sitter-java = {version = "0.23"}
+tree-sitter-go = {version = "0.23"}
+tree-sitter-rust = {version = "0.23"}
+
+# Async runtime & networking
+tokio = {version = "1.37", features = ["full"]}
+tokio-cron-scheduler = {version = "0.12", features = ["signal"]}
+tokio-util = {version = "0.7.19"}
+tower = {version = "0.4"}
+tower-http = {version = "0.5", features = ["cors", "trace"]}
+axum = {version = "0.7", features = ["macros"]}
+reqwest = {version = "0.12", features = ["json", "rustls-tls", "stream", "hickory-dns"]}
+hyper = {version = "1.2"}
+futures = {version = "0.3"}
+async-trait = {version = "0.1"}
+
+# Redis connection pooling
+bb8 = {version = "0.8"}
+bb8-redis = {version = "0.15"}
+redis = {version = "0.25", features = ["tokio-comp", "connection-manager", "bytes"]}
+
+# Concurrency primitives
+dashmap = {version = "5.5"}
+jsonschema = { version = "0.58.6"}
+parking_lot = {version = "0.12"}
+deadpool = {version = "0.12", features = ["managed"]}
+
+# Observability
+tracing = {version = "0.1"}
+tracing-subscriber = {version = "0.3", features = ["env-filter", "json"]}
+tracing-opentelemetry = {version = "0.23"}
+opentelemetry = {version = "0.22"}
+opentelemetry_sdk = {version = "0.22", features = ["rt-tokio"]}
+opentelemetry-otlp = {version = "0.15", features = ["grpc-tonic", "http-proto"]}
+prometheus = {version = "0.13", features = ["process"]}
+
+# Python bindings
+pyo3 = { version = "0.24", features = ["abi3-py39", "generate-import-lib"] }
+pyo3-async-runtimes = {version = "0.24", features = ["tokio-runtime"]}
+pyo3-stub-gen = {version = "0.6"}
+
+# Error handling & serialization
+thiserror = {version = "2.0"}
+anyhow = {version = "1.0"}
+serde = {version = "1.0", features = ["derive"]}
+serde_json = {version = "1.0"}
+serde_yaml = { version = "0.9" }
+bincode = {version = "1.3"}
+toml = {version = "0.8.19"}
+
+# Data structures & utilities
+uuid = {version = "1.8", features = ["v4"]}
+chrono = {version = "0.4", features = ["serde"]}
+time = {version = "0.3", features = ["formatting", "parsing", "macros"]}
+regex = {version = "1.10"}
+once_cell = {version = "1.19"}
+rand = {version = "0.8"}
+indexmap = {version = "2.2"}
+url = {version = "2.5"}
+hex = {version = "0.4"}
+base64 = {version = "0.21"}
+sha2 = {version = "0.10"}
+hmac = {version = "0.12"}
+aes-gcm = {version = "0.10"}
+dirs = {version = "5.0"}
+fs2 = {version = "0.4"}
+ignore = {version = "0.4"}
+walkdir = {version = "2.5"}
+notify = {version = "6.1"}
+tempfile = {version = "3.10"}
+colored = {version = "2.1"}
+statrs = {version = "0.16"}
+rayon = {version = "1.10"}
+lazy_static = { version = "1.4" }
+whoami = { version = "1.5" }
+
+# LSP
+lsp-types = {version = "0.95"}
+lsp-server = {version = "0.7"}
+tower-lsp = {version = "0.20"}
+crossbeam-channel = {version = "0.5"}
+moka = {version = "0.12", features = ["future"]}
+
+# Git
+git2 = { version = "0.19", features = ["vendored-libgit2", "vendored-openssl"] }
+
+# System / OS
+nix = {version = "0.29", features = ["sched", "mount", "resource", "signal", "fs", "user", "process", "hostname"]}
+libc = {version = "0.2"}
+
+# Database
+rusqlite = {version = "0.31", features = ["bundled", "blob", "backup", "column_decltype", "functions"]}
+
+# Vector search
+usearch = {version = "2.8"}
+
+# Tokenization
+tiktoken-rs = {version = "0.6"}
+
+# Crypto / JWT
+jsonwebtoken = {version = "9"}
+
+# Machine identification
+machine-uid = {version = "0.4"}
+gethostname = {version = "0.4"}
+mac_address = {version = "1.1"}
+
+# HTTP clients
+ureq = {version = "2.9", features = ["json"]}
+async-stream = {  version = "0.3" }
+http = { version = "1" }
+http-body-util = { version = "0.1" }
+bytes = { version = "1"}
+
+# GitHub
+octocrab = {version = "0.38", features = ["stream"]}
+
+# Sandbox / WASM
+wasmtime = {version = "21"}
+wasmtime-wasi = {version = "21"}
+cap-std = {version = "3"}
+
+# OS integration
+keyring = { version = "3.6", default-features = false, features = ["linux-native", "apple-native", "windows-native"] }
+arboard = {version = "3.4"}
+opener = {version = "0.7"}
+urlencoding = {version = "2.1"}
+
+# Misc
+path-absolutize = {version = "3.1"}
+static_assertions = {version = "1.1"}
+bm25 = {version = "2.3"}
+
+# Testing
+criterion = {version = "0.5", features = ["html_reports"]}
+wiremock = {version = "0.6"}
+tokio-test = {version = "0.4"}
+
+hostname = { version = "0.4" }
+pbkdf2 = { version = "0.12", features = ["hmac"] }
+num_cpus = { version = "1.16" }
+shellexpand = { version = "3.1" }
+pythonize = { version = "0.24" }
+zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
+
+irvin-changelog = { path = "crates/irvin-changelog", version = "1.0.0" }
+irvin-codegen = { path = "crates/irvin-codegen", version = "1.0.0" }
+irvin-config = { path = "crates/irvin-config", version = "1.0.0" }
+irvin-context = { path = "crates/irvin-context", version = "1.0.0" }
+irvin-contracts = { path = "crates/irvin-contracts", version = "1.0.0" }
+irvin-core = { path = "crates/irvin-core", version = "1.0.0" }
+irvin-engine = { path = "crates/irvin-engine", version = "1.0.0" }
+irvin-engram = { path = "crates/irvin-engram", version = "1.0.0" }
+irvin-git = { path = "crates/irvin-git", version = "1.0.0" }
+irvin-github = { path = "crates/irvin-github", version = "1.0.0" }
+irvin-graph = { path = "crates/irvin-graph", version = "1.0.0" }
+irvin-guardian = { path = "crates/irvin-guardian", version = "1.0.0" }
+irvin-healer = { path = "crates/irvin-healer", version = "1.0.0" }
+irvin-historian = { path = "crates/irvin-historian", version = "1.0.0" }
+irvin-inference = { path = "crates/irvin-inference", version = "1.0.0" }
+irvin-license = { path = "crates/irvin-license", version = "1.0.0" }
+irvin-loops = { path = "crates/irvin-loops", version = "1.0.0" }
+irvin-lsp = { path = "crates/irvin-lsp", version = "1.0.0" }
+irvin-mcp = { path = "crates/irvin-mcp", version = "1.0.0" }
+irvin-memory = { path = "crates/irvin-memory", version = "1.0.0" }
+irvin-pipeline = { path = "crates/irvin-pipeline", version = "1.0.0" }
+irvin-planner = { path = "crates/irvin-planner", version = "1.0.0" }
+irvin-providers = { path = "crates/irvin-providers", version = "1.0.0" }
+irvin-risk = { path = "crates/irvin-risk", version = "1.0.0" }
+irvin-sandbox = { path = "crates/irvin-sandbox", version = "1.0.0" }
+irvin-search = { path = "crates/irvin-search", version = "1.0.0" }
+irvin-security = { path = "crates/irvin-security", version = "1.0.0" }
+irvin-skills = { path = "crates/irvin-skills", version = "1.0.0" }
+irvin-stats = { path = "crates/irvin-stats", version = "1.0.0" }
+irvin-storage = { path = "crates/irvin-storage", version = "1.0.0" }
+irvin-swarm = { path = "crates/irvin-swarm", version = "1.0.0" }
+irvin-telemetry = { path = "crates/irvin-telemetry", version = "1.0.0" }
+irvin-workspace = { path = "crates/irvin-workspace", version = "1.0.0" }
+
+[profile.dev]
+opt-level = 0
+debug = 0
+incremental = false
+codegen-units = 256
+overflow-checks = false
+split-debuginfo = "off"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = 0
+incremental = false
+codegen-units = 16
+
+[profile.dev.package.irvin-sdk]
+debug = 2
+opt-level = 0
+incremental = false
+
+[profile.dev.package.irvin-core]
+debug = 1
+opt-level = 1
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 16
+panic = "unwind"
+strip = "debuginfo"
+overflow-checks = false
+
+[profile.python-bindings]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+debug = false
+panic = "abort"
+
+[profile.test]
+inherits = "dev"
+opt-level = 0
+debug = 0
+incremental = false
+
+[profile.bench]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = false

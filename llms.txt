@@ -1,0 +1,1140 @@
+# I.R.V.I.N — Intelligent Reasoning & Vector Infrastructure Network
+
+> **Autonomous LLM orchestration engine with kernel-level sandboxing, structural code intelligence, and biological memory systems.**
+>
+> I.R.V.I.N transforms natural-language goals into verified code changes through a four-pillar architecture: (1) Guardian intercepts unsafe patterns via regex/AST rules before disk writes; (2) Risk Engine evaluates blast radius across the code graph and enforces approval gates; (3) Self-Healing loops diagnose stacktraces, generate patches, and validate fixes in isolated sandboxes; (4) Persistent Cognitive State accumulates knowledge across sessions via engrams with Ebbinghaus decay and skill synthesis.
+>
+> Written in Rust with a native Python SDK and MCP server integration. Supports OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Ollama, OpenRouter, and custom OpenAI-compatible endpoints.
+
+---
+
+## Setup & Lifecycle
+
+### System Requirements
+
+- **Python**: 3.10+
+- **Rust toolchain**: Required for building the native extension (`maturin develop --release`)
+- **Disk space**: ~600 MB for ONNX models (SSM encoder, policy network, projector, embedder, verifier)
+- **Linux kernel**: 4.18+ for full sandbox isolation (namespaces, seccomp, Landlock)
+- **Optional**: Redis 6.0+ for shared memory backend, Git 2.30+ for historian indexing
+
+### Installation
+
+```bash
+pip install irvin
+```
+
+### Workspace Initialization
+
+```bash
+# Initialize I.R.V.I.N workspace in current directory
+irvin init
+
+# Or specify a project path
+irvin init /path/to/your/project
+
+# Skip ONNX model download (if already present)
+irvin init --skip-models
+```
+
+The `irvin init` command:
+1. Creates `.irvin/` directory structure
+2. Downloads ONNX models to `~/.irvin/models` (shared across projects)
+3. Generates `.irvin.json` configuration file
+4. Auto-detects language servers for your stack
+
+### Configuration File: `.irvin.json`
+
+```json
+{
+  "version": 1,
+  "workspace_path": "/home/user/project",
+  "models_path": "/home/user/.irvin/models",
+  "redis_url": "memory://",
+  "enable_lsp": true,
+  "sandbox_disabled": false,
+  "session_budget_usd": 5.00,
+  "subsystems": {
+    "memory": { "max_entries": 50000 },
+    "search": { "bm25_weight": 0.5, "alpha": 0.6 },
+    "lsp": { "spawn_timeout_secs": 30 }
+  }
+}
+```
+
+### Session Lifecycle
+
+```python
+import asyncio
+from irvin import irvin_session, Agent, Provider, Secret
+
+async def main():
+    # Context manager guarantees clean shutdown
+    async with irvin_session(workspace="./my-project", budget_usd=2.00) as session:
+        # Bind an LLM to the session
+        agent = Agent(
+            session=session,
+            provider=Provider.Gemini,
+            api_key=Secret.env("GEMINI_API_KEY"),
+            model="gemini-3.8-flash",
+            name="coder",
+        )
+
+        # Execute autonomous workflow
+        result = await agent.run("Refactor PaymentGateway to use Stripe webhooks")
+        print(f"Status: {result.status}, Cost: ${result.cost_usd:.4f}")
+
+asyncio.run(main())
+```
+
+### Budget Guardrails
+
+```python
+# Session-wide budget cap
+async with irvin_session(budget_usd=5.00) as session:
+    # All agents share this budget
+    pass
+
+# Per-agent budget
+agent = Agent(
+    session=session,
+    provider=Provider.OpenAI,
+    api_key=Secret.env("OPENAI_KEY"),
+    model="gpt-6.2-astra",
+    budget_usd=0.50,  # Individual agent cap
+)
+```
+
+When budget is exhausted, operations raise `IrvinBudgetError` before consuming tokens.
+
+---
+
+## API Reference
+
+### Agents & Providers
+
+#### Agent Construction
+
+```python
+from irvin import Agent, Provider, Secret
+
+agent = Agent(
+    session=session,
+    provider=Provider.OpenAI,  # or "openai" as string
+    api_key=Secret.env("OPENAI_API_KEY"),  # or Secret.literal(), Secret.keyring()
+    model="gpt-6.2-astra",
+    role="backend",  # injected into system prompt
+    seeds=["PaymentGateway", "StripeWebhook"],  # code graph seeds
+    temperature=0.7,
+    max_tokens=4096,
+    name="fixer",  # auto-generated if omitted
+    verify_command="pytest tests/ -q",  # for healer subsystem
+)
+```
+
+#### Supported Providers
+
+| Provider | Enum | Models | Notes |
+|----------|------|--------|-------|
+| OpenAI | `Provider.OpenAI` | `gpt-6.2-luna`, `gpt-6.2-astra`, `gpt-6.2-terra` | GPT family |
+| Anthropic | `Provider.Anthropic` | `claude-sonnet-5.5` | Claude family |
+| Gemini | `Provider.Gemini` | `gemini-3.8-flash`, `gemini-3.8-pro` | Google AI |
+| DeepSeek | `Provider.DeepSeek` | `deepseek-chat`, `deepseek-coder` | Cost-effective |
+| Qwen | `Provider.Qwen` | `qwen-2.5-coder-72b` | Alibaba Cloud |
+| Ollama | `Provider.Ollama` | `llama3.1:70b`, `codellama:34b` | Local, no API key |
+| OpenRouter | `Provider.OpenRouter` | Any model via router | Multi-provider |
+| Custom | `Provider.Custom` | Any OpenAI-compatible | Requires `base_url` |
+
+#### Custom Endpoints
+
+```python
+local_agent = Agent(
+    session=session,
+    provider=Provider.Custom,
+    api_key=Secret.literal("not-needed"),
+    model="llama3.1:70b",
+    base_url="http://localhost:11434/v1",  # Ollama local
+    body_template='{"model": "{{model}}", "messages": {{messages}}, "stream": {{stream}}}',
+    name="local-llama",
+)
+```
+
+#### Secret Management
+
+```python
+# From environment variable (recommended)
+api_key=Secret.env("OPENAI_API_KEY")
+
+# From OS keychain (most secure)
+api_key=Secret.keyring("openai-api-key")
+
+# From file (Docker secrets)
+api_key=Secret.path("~/.secrets/openai.key")
+
+# Literal string (scripts only, never commit)
+api_key=Secret.literal("sk-...")
+```
+
+### Loops & Self-Healing
+
+#### Autonomous Loop Execution
+
+```python
+# Wrap agent in iterative loop
+loop = agent.as_loop(
+    max_iterations=10,
+    threshold=85,  # convergence score (0-100)
+    verify_command="pytest tests/ -q",
+    auto_commit=True,  # commit on success
+    enable_learning=True,  # synthesize skills
+)
+
+report = await loop.run("Fix all failing tests in auth module")
+print(f"Converged: {report.success}, Best score: {report.best_score}/100")
+print(f"Iterations: {report.total_iterations}, Duration: {report.duration_secs:.2f}s")
+```
+
+#### LoopReport Structure
+
+```python
+report.success              # bool: reached threshold
+report.best_score           # int: highest evaluation score
+report.avg_integrity        # float: average semantic integrity
+report.total_iterations     # int: cycles executed
+report.files_changed        # list[str]: modified files
+report.iterations           # list[IterationSummary]: per-cycle detail
+
+# Per-iteration metrics
+for iteration in report.iterations:
+    print(f"Cycle {iteration.iteration}: score={iteration.score}, "
+          f"integrity={iteration.integrity:.2f}, files={len(iteration.files_changed)}")
+```
+
+#### Self-Healing with Healer
+
+```python
+# Capture error and auto-fix
+fix = await agent.heal(
+    error_message="TypeError: 'NoneType' object is not iterable at auth.py:42",
+    verify_command="pytest tests/test_auth.py -q",
+    max_attempts=3,
+    timeout_secs=300.0,
+)
+
+print(f"Resolved: {fix['resolved']}, Attempts: {fix['attempts_made']}")
+print(f"Final diff:\n{fix['final_diff']}")
+```
+
+The healer:
+1. Analyzes stacktrace to identify root cause
+2. Generates patch via LLM
+3. Applies patch in sandbox
+4. Runs `verify_command`
+5. If fails, retries with new patch (up to `max_attempts`)
+
+#### Swarm Orchestration
+
+```python
+from irvin import AgentSpec, JudgeSpec
+
+# Explicit agent declarations
+agents = [
+    AgentSpec(
+        id="backend",
+        role="backend",
+        provider="openai",
+        model="gpt-6.2-luna",
+        seeds=["PaymentGateway"],
+    ),
+    AgentSpec(
+        id="frontend",
+        role="frontend",
+        provider="anthropic",
+        model="claude-sonnet-5.5",
+        seeds=["ProfileCard"],
+    ),
+]
+
+# Optional tournament judge (different provider family)
+judge = JudgeSpec(
+    provider="gemini",
+    max_rounds=3,
+    use_llm_judge=True,
+)
+
+result = await session.swarm.orchestrate(
+    goal="Add user profile page with avatar upload",
+    agents=agents,
+    judge=judge,  # enables tournament mode
+)
+
+# Stream events
+async for event in result["events"]:
+    print(f"{event['type']}: {event.get('agent_id', '')}")
+    if event["type"] == "completed":
+        print(f"Winner: {event['winner']}")
+```
+
+### Guardian & Risk Engine
+
+#### Guardian Rule Enforcement
+
+```python
+from irvin.guardian import GuardianRule
+
+# Add persistent rule
+await session.guardian.add_rule(GuardianRule(
+    id="no-unwrap",
+    description="Blocks .unwrap() in Rust to prevent panics",
+    severity="error",
+    pattern={"type": "regex", "pattern": r"\.unwrap\(\)"},
+    file_glob="*.rs",
+    suggested_fix="Use ? operator or match expression",
+))
+
+# Validate diff before applying
+result = await session.guardian.validate_diff(diff_text)
+if not result.is_safe:
+    print(f"Blocked: {result.guardian_violations}")
+else:
+    await session.lsp.apply_diff(diff_text)
+```
+
+#### Risk Assessment
+
+```python
+# Evaluate blast radius before merge
+assessment = await session.risk.evaluate(
+    "src/payments/gateway.py",
+    modified_lines=[42, 43, 50],  # optional: specific lines
+)
+
+print(f"Score: {assessment.score}/100, Tier: {assessment.tier.value}")
+print(f"Blast radius: {assessment.blast_radius} dependent nodes")
+print(f"Approval required: {assessment.approval_required}")
+
+if assessment.approval_required:
+    await escalate_to_human(assessment)
+```
+
+Risk tiers:
+- **LOW** (0-30): Auto-approve
+- **MEDIUM** (31-70): Smart approval
+- **HIGH** (71-90): Explicit approval
+- **CRITICAL** (91-100): Approval + written justification
+
+### Sandbox & Execution
+
+#### Kernel-Level Isolation
+
+```python
+# Execute command in sandbox
+result = await session.sandbox.execute(
+    command="pytest",
+    args=["tests/", "-q"],
+    timeout_ms=15000,
+)
+
+print(f"Exit code: {result.exit_code}, Success: {result.success}")
+print(f"Timed out: {result.timed_out}, Seccomp killed: {result.seccomp_killed}")
+print(result.stdout)
+```
+
+Sandbox tiers (auto-detected):
+- **Tier 3** (privileged): PID/mount/network namespaces + pivot_root
+- **Tier 2** (unprivileged): User namespaces + Landlock
+- **Tier 1** (fallback): Seccomp BPF + rlimits only
+
+#### WASM Sandbox
+
+```python
+# Execute WebAssembly module
+wasm_result = await session.sandbox.execute_wasm(
+    wasm_module_path="plugins/filter.wasm",
+    args=["--input", "data.json"],
+    timeout_ms=10000,
+    max_memory_mb=128,
+)
+
+print(f"WASM exit: {wasm_result.exit_code}, Duration: {wasm_result.duration_ms}ms")
+```
+
+### Memory, Engrams & Compression
+
+#### Long-Term Semantic Memory
+
+```python
+# Index memory with priority and tags
+await session.memory.index(
+    content="Always prefer dataclasses over TypedDict in this repo",
+    priority="high",  # critical, high, normal, low
+    tags=["style", "python"],
+    explanation="User rejected TypedDict during review",
+)
+
+# Recall by semantic similarity
+results = await session.memory.search(
+    query="data structure preferences",
+    top_k=5,
+    file_path="src/models.py",  # optional scope
+)
+
+for entry in results:
+    print(f"[{entry.priority.value}] {entry.content}")
+```
+
+#### Biological Engrams with Emotional Valence
+
+```python
+# Store memory with emotional weight
+engram_id = await session.engram.store(
+    content="User rejected unwrap() in production Rust code",
+    valence=-0.8,  # -1.0 (traumatic) to 1.0 (euphoric)
+    importance=0.9,  # 0.0 (forgettable) to 1.0 (critical)
+    tags=["rust", "safety"],
+)
+
+# Recall with emotional context
+results = await session.engram.recall(
+    query="production safety",
+    top_k=3,
+    emotional_context=-0.7,  # filter by valence affinity
+)
+
+for memory in results.active_memories:
+    print(f"{memory.content} (valence={memory.emotional.valence})")
+
+# Apply Ebbinghaus decay
+await session.engram.apply_decay(factor=0.6)  # 0.0 (max decay) to 1.0 (preserve all)
+
+# Reinforce with feedback
+await session.engram.apply_feedback(engram_id, "positive")  # or "negative", "remember", "forget"
+```
+
+#### Context Compression
+
+```python
+# Compress conversation history
+messages = [
+    {"role": "system", "content": "You are a helpful assistant"},
+    {"role": "user", "content": "Explain the auth module... [2000 words]"},
+]
+
+result = await session.compress(messages, session_id="chat-123")
+print(f"Saved {result['tokens_saved']} tokens at {result['integrity_score']:.0%} integrity")
+
+compressed_messages = result['messages']
+```
+
+### Code Graph, Search & Historian
+
+#### Universal Code Graph
+
+```python
+# Index repository
+count = await session.graph.index_repository(extensions=["py", "rs", "ts"])
+print(f"Indexed {count} files")
+
+# Query dependencies
+nodes = await session.graph.query(
+    seeds=["PaymentGateway"],
+    depth=2,  # BFS hops
+)
+
+for node in nodes:
+    print(f"{node.entity_type}: {node.name} in {node.file_path}")
+
+# Symbol resolution
+location = await session.graph.find_definition(
+    symbol="validate_signature",
+    from_file="src/webhooks/stripe.py",
+)
+if location:
+    print(f"Defined at {location.display}")
+```
+
+#### Hybrid Search
+
+```python
+# BM25 + vector + graph expansion
+results = await session.search.hybrid_search(
+    query="JWT token validation",
+    top_k=5,
+    alpha=0.7,  # 0.0 (pure BM25) to 1.0 (pure vector)
+    depth=2,  # graph expansion hops
+    type_filter="function",  # optional: function, class, file
+)
+
+for result in results:
+    print(f"Score: {result.score:.4f} | {result.chunk.file_path}")
+    print(result.formatted_context)
+```
+
+#### Git Historian
+
+```python
+# Natural language queries about code evolution
+history = await session.historian.query_narrative(
+    "How did authentication evolve?",
+    top_k=10,
+)
+
+print(history.narrative)
+for entry in history.entries:
+    print(f"{entry.commit_hash[:8]} {entry.author}: {entry.message[:60]}")
+
+# File-specific history
+file_history = await session.historian.get_file_history("src/auth.py", top_k=20)
+
+# Symbol evolution
+symbol_history = await session.historian.get_symbol_history("validate_token", top_k=10)
+```
+
+### Security, RBAC & Licensing
+
+#### Role-Based Access Control
+
+```python
+# Assign role to restrict access (admin-by-default model)
+session.security.assign_role("ci-bot", "readonly")
+session.security.assign_role("contractor-joe", "developer")
+
+# Check permission
+if session.security.has_permission("dev-alice", "execute_swarm"):
+    await run_swarm()
+else:
+    print("Swarm execution denied")
+
+# Hard check (raises exception if denied)
+session.security.check_permission("ci-bot", "git_write")
+```
+
+Available roles: `admin`, `developer`, `ci`, `readonly`
+
+#### GitHub App Integration
+
+```python
+# Authenticate (run once)
+# $ irvin github login
+
+# Create pull request
+pr = await session.github.create_pr(
+    title="Refactor auth module to use JWT",
+    body="Generated by I.R.V.I.N agent swarm",
+    head="feature/auth-refactor",
+    base="main",
+    draft=True,
+)
+
+print(f"PR #{pr.number}: {pr.html_url}")
+
+# List open PRs
+open_prs = await session.github.list_prs(state="open")
+
+# Post comment
+await session.github.comment(
+    number=42,
+    body="## Review Summary\n✅ All tests passing",
+)
+```
+
+#### License Management
+
+```python
+# Check license status
+status = session.license.status()
+print(f"Tier: {status.tier}, Valid: {status.is_valid}")
+print(f"Features: {status.features}")
+
+# Activate license
+await session.license.activate("IRVIN-PRO-XXXX-YYYY-ZZZZ")
+
+# Gate premium features
+if session.license.has_feature("swarm"):
+    await session.swarm.orchestrate(...)
+else:
+    print("Upgrade to Pro to enable swarm orchestration")
+```
+
+Feature gates:
+- **Free**: Core engine, single LSP, basic memory
+- **Pro**: Swarm, skills, parallel LSP, speculative compression, OTLP telemetry
+- **Enterprise**: Unlimited instances, priority support
+
+---
+
+## MCP Server
+
+### Standalone MCP Server
+
+Expose I.R.V.I.N tools to Claude Desktop, Cursor, or Cline via Model Context Protocol.
+
+#### Configuration
+
+Add to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "irvin": {
+      "command": "irvin-mcp",
+      "args": ["/path/to/your/project/.irvin.json"]
+    }
+  }
+}
+```
+
+#### Run Server
+
+```bash
+# Start MCP server (stdio transport)
+irvin-mcp
+
+# Or with custom config path
+irvin-mcp /opt/projects/backend/.irvin.json
+```
+
+#### Programmatic Usage
+
+```python
+from irvin.mcp_server import run_stdio_server
+
+await run_stdio_server(config_path=".irvin.json")
+```
+
+### Exposed Tools
+
+| Subsystem | Tools |
+|-----------|-------|
+| Memory | `memory_search`, `memory_index`, `memory_clear` |
+| Engrams | `engram_store`, `engram_recall`, `engram_decay`, `engram_feedback` |
+| Guardian | `guardian_validate_diff`, `guardian_list_rules`, `guardian_add_rule` |
+| Historian | `historian_query`, `historian_file_history`, `historian_symbol_history` |
+
+#### Example Tool Call
+
+```python
+# From MCP client
+result = await session.mcp.call_tool({
+    "name": "memory_search",
+    "arguments": {
+        "query": "database connection preferences",
+        "top_k": 3
+    }
+})
+
+print(result)
+```
+
+---
+
+## End-to-End Patterns
+
+### Pattern 1: Autonomous Loop with Auto-Commit
+
+```python
+import asyncio
+from irvin import irvin_session, Agent, Provider, Secret
+
+async def refactor_with_tests():
+    async with irvin_session("./my-project", budget_usd=2.00) as session:
+        # Index code graph
+        await session.graph.index_repository()
+
+        # Create agent with healer
+        agent = Agent(
+            session=session,
+            provider=Provider.Gemini,
+            api_key=Secret.env("GEMINI_API_KEY"),
+            model="gemini-3.8-flash",
+            name="refactorer",
+            verify_command="pytest tests/ -q",
+        )
+
+        # Wrap in loop
+        loop = agent.as_loop(
+            max_iterations=10,
+            threshold=90,
+            auto_commit=True,
+            enable_learning=True,
+        )
+
+        # Execute
+        report = await loop.run(
+            "Refactor PaymentGateway to support Stripe webhooks. "
+            "Extract webhook handler into its own module. "
+            "Add unit tests for signature verification."
+        )
+
+        print(f"Converged: {report.success}")
+        print(f"Best score: {report.best_score}/100")
+        print(f"Files changed: {report.files_changed}")
+
+        if report.success:
+            # Push to remote
+            await session.git.push(remote="origin")
+
+            # Create PR
+            pr = await session.github.create_pr(
+                title="Refactor PaymentGateway for Stripe webhooks",
+                body=f"Autonomous refactor converged in {report.total_iterations} iterations.\n\n"
+                     f"Best score: {report.best_score}/100",
+                head="feature/stripe-webhooks",
+                base="main",
+            )
+            print(f"Created PR #{pr.number}")
+
+asyncio.run(refactor_with_tests())
+```
+
+### Pattern 2: Guardian + Risk + Sandbox Validation
+
+```python
+import asyncio
+from irvin import irvin_session, GuardianRule
+
+async def safe_edit_with_validation():
+    async with irvin_session("./my-project") as session:
+        # Add Guardian rule
+        await session.guardian.add_rule(GuardianRule(
+            id="no-hardcoded-secrets",
+            description="Detects hardcoded API keys",
+            severity="error",
+            pattern={
+                "type": "regex",
+                "pattern": r"(?i)(api_key|secret)\s*=\s*['\"][^'\"]{8,}['\"]"
+            },
+            file_glob="*.py",
+        ))
+
+        # Generate diff
+        diff_text = """--- a/src/config.py
++++ b/src/config.py
+@@ -10,5 +10,5 @@
+ def get_api_key():
+-    return "hardcoded-secret-123"
++    return os.environ.get("API_KEY")
+"""
+
+        # Validate with Guardian
+        validation = await session.guardian.validate_diff(diff_text)
+        if not validation.is_safe:
+            print(f"Blocked: {validation.guardian_violations}")
+            return
+
+        # Evaluate risk
+        risk = await session.risk.evaluate("src/config.py", modified_lines=[10, 11, 12])
+        print(f"Risk score: {risk.score}/100, Tier: {risk.tier.value}")
+
+        if risk.approval_required:
+            print("Human approval required before applying")
+            return
+
+        # Apply in sandbox
+        result = await session.sandbox.execute(
+            command="patch",
+            args=["-p1", "-i", "fix.diff"],
+            timeout_ms=5000,
+        )
+
+        if result.success:
+            print("Patch applied successfully")
+            await session.git.commit("Fix hardcoded secret in config")
+        else:
+            print(f"Sandbox failed: {result.stderr}")
+
+asyncio.run(safe_edit_with_validation())
+```
+
+### Pattern 3: Code Graph + Persistent Memory
+
+```python
+import asyncio
+from irvin import irvin_session
+
+async def graph_aware_refactor():
+    async with irvin_session("./my-project") as session:
+        # Index code graph
+        count = await session.graph.index_repository()
+        print(f"Indexed {count} files")
+
+        # Query dependencies
+        nodes = await session.graph.query(
+            seeds=["UserModel"],
+            depth=2,
+        )
+
+        print(f"Found {len(nodes)} dependent nodes")
+
+        # Store architectural decision in memory
+        await session.memory.index(
+            content="UserModel must remain immutable. Use UserRepository for mutations.",
+            priority="critical",
+            tags=["architecture", "user-model"],
+            explanation="Enforced by CTO on 2026-01-15",
+        )
+
+        # Recall relevant memories
+        memories = await session.memory.search(
+            query="UserModel constraints",
+            top_k=3,
+        )
+
+        for memory in memories:
+            print(f"[{memory.priority.value}] {memory.content}")
+
+        # Inject graph context into agent
+        agent = Agent(
+            session=session,
+            provider=Provider.OpenAI,
+            api_key=Secret.env("OPENAI_KEY"),
+            model="gpt-6.2-luna",
+            seeds=["UserModel"],  # auto-injects subgraph
+            name="architect",
+        )
+
+        result = await agent.run(
+            "Refactor UserModel to use dataclasses. "
+            "Preserve immutability constraint. "
+            "Update all 15 dependent modules."
+        )
+
+        print(f"Status: {result.status}")
+        print(f"Files changed: {result.files_changed}")
+
+asyncio.run(graph_aware_refactor())
+```
+
+---
+
+## Tiers, Limits & Benchmarks
+
+### License Tiers
+
+| Tier | Price | Features | Quotas |
+|------|-------|----------|--------|
+| **Core** | Free (MIT) | Single LSP, Guardian, Risk, Sandbox, Memory, Engrams, Historian, MCP | 200 premium requests/day |
+| **Pro** | Subscription | Everything in Core + Swarm, Skill Synthesis, Parallel LSP, Speculative Compression, OTLP Telemetry, Advanced Graph | Unlimited requests |
+| **Enterprise** | Custom | Everything in Pro + On-prem deployment, Centralized RBAC, Custom model hosting, SLA support | 100 concurrent instances |
+
+### Feature Gates
+
+```python
+# Check before calling Pro-only APIs
+if session.license.has_feature("swarm"):
+    await session.swarm.orchestrate(...)
+else:
+    raise IrvinFeatureDisabledError("Swarm requires Pro license")
+```
+
+Gated features:
+- `swarm`: Multi-agent orchestration
+- `autonomous_loops`: Self-healing loops
+- `skill_synthesis`: Pattern distillation
+- `parallel_lsp`: Multiple language servers
+- `speculative_compression`: A/B testing compression variants
+- `graph_analysis`: Advanced dependency queries
+- `telemetry_otlp`: OpenTelemetry export
+
+### Performance Benchmarks
+
+| Operation | Typical Latency | Notes |
+|-----------|----------------|-------|
+| Graph indexing (10k files) | ~30s | One-time, incremental updates after |
+| Guardian validation | ~50ms | Regex + AST + LSP diagnostics |
+| Hybrid search | ~150ms | BM25 + vector + graph expansion |
+| LSP apply + validate | ~300ms | Includes type checking |
+| SSM compression | ~200ms | Preserves >95% semantic integrity |
+| Autonomous loop (3 iterations) | ~2min | Includes sandbox + healer |
+
+### Disk Requirements
+
+- **ONNX models**: ~600 MB (downloaded once to `~/.irvin/models`)
+- **Code graph**: ~50 MB per 10k files (in-memory + SQLite)
+- **Memory index**: ~10 MB per 10k entries
+- **Historian**: ~100 MB per 10k commits
+
+### Default Configuration
+
+```json
+{
+  "sandbox_disabled": false,
+  "enable_lsp": true,
+  "session_budget_usd": null,
+  "subsystems": {
+    "memory": { "max_entries": 50000 },
+    "search": { "bm25_weight": 0.5, "alpha": 0.6 },
+    "lsp": { "spawn_timeout_secs": 30 },
+    "sandbox": {
+      "default_max_memory_bytes": 536870912,
+      "default_max_processes": 64,
+      "default_max_cpu_time_secs": 30
+    }
+  }
+}
+```
+
+---
+
+## Troubleshooting & Edge Cases
+
+### Common Issues
+
+#### "Error: Invalid LLM API key"
+
+```bash
+# Verify environment variable
+echo $GEMINI_API_KEY
+
+# Export if missing
+export GEMINI_API_KEY="your-key-here"
+
+# Or use Secret.literal() for testing
+api_key=Secret.literal("sk-...")
+```
+
+#### "Agent can't find my code"
+
+```bash
+# Check workspace detection
+ls -la .irvin.json  # must exist at workspace root
+
+# Reinitialize if missing
+irvin init
+
+# Or pin explicitly
+export IRVIN_WORKSPACE_PATH=/opt/app
+```
+
+```python
+# Or in code
+async with irvin_session(workspace="/opt/app") as session:
+    pass
+```
+
+#### "Sandbox failed with permission error"
+
+**Cause**: Docker without `--privileged` flag cannot create namespaces.
+
+**Fix**:
+
+```json
+{
+  "sandbox_disabled": true
+}
+```
+
+Add to `.irvin.json` or pass to `create_engine()`:
+
+```python
+engine = await create_engine(sandbox_disabled=True)
+```
+
+#### "LSP timeout"
+
+**Cause**: Language server not installed or slow to start.
+
+**Fix**:
+
+```bash
+# Install language server
+pip install pyright  # Python
+rustup component add rust-analyzer  # Rust
+npm install -g typescript-language-server  # TypeScript
+
+# Verify
+irvin doctor
+```
+
+Increase timeout:
+
+```json
+{
+  "subsystems": {
+    "lsp": { "spawn_timeout_secs": 60 }
+  }
+}
+```
+
+#### "ImportError: The Irvin Rust extension could not be loaded"
+
+**Cause**: Native module not compiled.
+
+**Fix**:
+
+```bash
+maturin develop --release
+```
+
+Verify:
+
+```python
+from irvin import require_rust
+require_rust()  # raises ImportError with details if broken
+```
+
+### Diagnostic Commands
+
+```bash
+# Check workspace health
+irvin doctor
+
+# View engine status
+irvin health
+
+# List active Guardian rules
+irvin guardian list
+
+# Check license status
+irvin license status
+
+# View usage statistics
+irvin stats show
+```
+
+### Debugging with Telemetry
+
+```python
+async with irvin_session() as session:
+    # Record custom metrics
+    session.telemetry.record_llm_call(
+        provider="openai",
+        status="success",
+        latency_ms=450.0,
+    )
+
+    # Pull Prometheus metrics
+    metrics = session.telemetry.get_metrics()
+    print(metrics["prometheus_format"])
+
+    # Check engine health
+    health = session.telemetry.get_health()
+    print(f"Status: {health['status']}, Operational: {health['is_operational']}")
+
+    for subsystem, available in health["subsystems"].items():
+        print(f"  {subsystem}: {'✅' if available else '❌'}")
+```
+
+### Error Handling
+
+```python
+from irvin.exceptions import (
+    IrvinBaseError,
+    IrvinRateLimitError,
+    IrvinTimeoutError,
+    IrvinGitHubRateLimitError,
+)
+
+try:
+    await agent.run("Refactor auth module")
+except IrvinRateLimitError:
+    print("Rate limited. Wait 60s and retry.")
+    await asyncio.sleep(60)
+except IrvinTimeoutError:
+    print("LLM took too long. Try smaller prompt.")
+except IrvinGitHubRateLimitError:
+    print("GitHub API rate limit. Backing off 60s.")
+    await asyncio.sleep(60)
+except IrvinBaseError as e:
+    if e.is_retryable:
+        print(f"Transient error ({e.category}). Retrying...")
+    else:
+        print(f"Fatal error: {e}")
+```
+
+---
+
+## Documentation Index
+
+### Core Runtime
+
+| Document | Description |
+|----------|-------------|
+| [engine.md](docs/engine.md) | Runtime core, workspace discovery, configuration precedence |
+| [session.md](docs/session.md) | Infrastructure hub, context manager, subsystem lifecycle |
+
+### AI Workflows
+
+| Document | Description |
+|----------|-------------|
+| [agent.md](docs/agent.md) | LLM binding, credentials, memory namespaces, workflows |
+| [loops.md](docs/loops.md) | Iterative autonomous execution, convergence detection |
+| [swarm.md](docs/swarm.md) | Multi-agent orchestration, tournaments, worktree isolation |
+
+### Memory & Context
+
+| Document | Description |
+|----------|-------------|
+| [memory.md](docs/memory.md) | Long-term semantic indexing, priority levels, scoped recall |
+| [engram.md](docs/engram.md) | Biological memory, emotional valence, Ebbinghaus decay |
+| [skills.md](docs/skills.md) | Continuous learning, pattern distillation, skill synthesis |
+| [historian.md](docs/historian.md) | Git timeline analysis, narrative generation, symbol tracking |
+
+### Code Intelligence
+
+| Document | Description |
+|----------|-------------|
+| [lsp.md](docs/lsp.md) | Language Server Protocol, diagnostics, safe editing |
+| [graph.md](docs/graph.md) | Universal code graph, dependency mapping, blast radius |
+| [search.md](docs/search.md) | Hybrid retrieval, BM25 + vector + graph expansion |
+| [guardian.md](docs/guardian.md) | Safety enforcement, regex/AST rules, diff validation |
+| [risk.md](docs/risk.md) | Blast radius evaluation, approval gates, risk tiers |
+
+### Execution & Integrations
+
+| Document | Description |
+|----------|-------------|
+| [sandbox.md](docs/sandbox.md) | Kernel isolation, namespaces, seccomp, WASM |
+| [git.md](docs/git.md) | Version control, commits, diffs, remote operations |
+| [github.md](docs/github.md) | Pull requests, GitHub App auth, comments |
+| [mcp.md](docs/mcp.md) | Model Context Protocol bridge for external AI clients |
+| [mcp_server.md](docs/mcp_server.md) | Standalone MCP server over stdio |
+
+### Observability & Governance
+
+| Document | Description |
+|----------|-------------|
+| [telemetry.md](docs/telemetry.md) | Prometheus metrics, health checks, operation recording |
+| [stats.md](docs/stats.md) | Usage tracking, LLM call history, cost metrics |
+| [changelog.md](docs/changelog.md) | Automated impact documentation, change tracking |
+| [security.md](docs/security.md) | RBAC, admin-by-default model, permission checks |
+| [license.md](docs/license.md) | Feature gates, JWT verification, hardware binding |
+
+### Reliability
+
+| Document | Description |
+|----------|-------------|
+| [circuit_breaker.md](docs/circuit_breaker.md) | Failure protection, state transitions, backoff strategies |
+| [exceptions.md](docs/exceptions.md) | Error hierarchy, retryability flags, categories |
+| [troubleshooting.md](docs/troubleshooting.md) | Common issues, diagnostic commands, fixes |
+
+### Examples
+
+| Example | Description |
+|---------|-------------|
+| [01_hello_agent.py](example/01_hello_agent.py) | Basic agent execution, single instruction |
+| [02_hybrid_search.py](example/02_hybrid_search.py) | BM25 vs vector vs hybrid search comparison |
+| [03_code_graph_explorer.py](example/03_code_graph_explorer.py) | Graph navigation, dependency analysis |
+| [04_self_healing_agent.py](example/04_self_healing_agent.py) | Healer loop: diagnose, patch, verify |
+| [05_autonomous_loop.py](example/05_autonomous_loop.py) | Iterative refactoring until tests pass |
+| [06_loop_with_custom_verifier.py](example/06_loop_with_custom_verifier.py) | External judge (ruff linter) |
+| [07_parallel_swarm.py](example/07_parallel_swarm.py) | Multi-agent parallel execution |
+| [08_tournament_with_judge.py](example/08_tournament_with_judge.py) | Blind tournament with cross-provider judge |
+| [10_engram_emotional_memory.py](example/10_engram_emotional_memory.py) | Biological memory with valence and decay |
+| [11_skill_synthesis.py](example/11_skill_synthesis.py) | Pattern distillation from successes |
+| [12_memory_scoped_recall.py](example/12_memory_scoped_recall.py) | Contextual memory with file scoping |
+| [13_guardian_rules_enforcer.py](example/13_guardian_rules_enforcer.py) | Pre-commit rule validation |
+| [14_risk_blast_radius.py](example/14_risk_blast_radius.py) | Risk assessment before merge |
+| [15_sandboxed_execution.py](example/15_sandboxed_execution.py) | Kernel isolation tiers demonstration |
+| [16_github_pr_workflow.py](example/16_github_pr_workflow.py) | End-to-end: fix, test, commit, PR |
+| [17_mcp_server_stdio.py](example/17_mcp_server_stdio.py) | MCP server integration |
+| [21_full_stack_refactor.py](example/21_full_stack_refactor.py) | Complete lifecycle: graph, loop, guardian, git, PR |
+
+---
+
+**Built with 🦀 by IntelliDeep Labs**
+
+- **Documentation**: [docs/index.md](docs/index.md)
+- **Examples**: [example/README.md](example/README.md)
+- **Issues**: [github.com/intellideep/irvin/issues](https://github.com/intellideep/irvin/issues)
+- **License**: MIT (Core) / Proprietary (Pro/Enterprise)

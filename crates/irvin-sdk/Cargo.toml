@@ -1,0 +1,101 @@
+[package]
+name = "irvin-sdk"
+version = "1.0.0"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+repository = "https://github.com/intellideep/irvin"
+edition = "2021"
+license = "MIT"
+description = "I.R.V.I.N Python SDK — enterprise LLM orchestration engine with native PyO3 bindings, autonomous agent workflows, multi-provider support, and full infrastructure toolbelt exposure"
+
+[lib]
+name = "irvin_sdk"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["python", "sqlite-stats", "skills", "speculative", "graph", "license", "circuit-breaker", "telemetry", "engram"]
+python = ["dep:pyo3", "dep:pyo3-async-runtimes", "dep:pyo3-stub-gen"]
+extension-module = ["pyo3/extension-module"]
+sqlite-stats = []
+skills = ["irvin-pipeline/skills"]
+speculative = ["irvin-pipeline/speculative"]
+graph = []
+license = []
+circuit-breaker = ["irvin-core/circuit-breaker"]
+engram = ["irvin-engine/engram"]
+llm-summary = ["engram", "irvin-engine/llm-summary", "irvin-engram/llm-summary"]
+telemetry = ["irvin-sandbox/telemetry"]
+wasm-sandbox = ["irvin-sandbox/wasm-sandbox"]
+hnsw = ["irvin-search/hnsw"]
+
+[dependencies]
+irvin-core = { workspace = true, features = ["full"] }
+irvin-config = { workspace = true }
+irvin-engine = { workspace = true }
+irvin-storage = { workspace = true }
+irvin-inference = { workspace = true }
+irvin-pipeline = { workspace = true }
+irvin-graph = { workspace = true }
+irvin-memory = { workspace = true }
+irvin-engram = { workspace = true }
+irvin-providers = { workspace = true }
+irvin-swarm = { workspace = true }
+irvin-loops = { workspace = true }
+irvin-planner = { workspace = true }
+irvin-healer = { workspace = true }
+irvin-guardian = { workspace = true }
+irvin-sandbox = { workspace = true }
+irvin-mcp = { workspace = true }
+irvin-lsp = { workspace = true }
+irvin-license = { workspace = true }
+irvin-telemetry = { workspace = true }
+irvin-codegen = { workspace = true }
+irvin-search = { workspace = true }
+irvin-historian = { workspace = true }
+irvin-git = { workspace = true }
+irvin-github = { workspace = true }
+irvin-risk = { workspace = true }
+irvin-stats = { workspace = true }
+irvin-security = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+futures = { workspace = true }
+async-trait = { workspace = true }
+serde = { workspace = true }
+dashmap = { workspace = true }
+parking_lot = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }
+once_cell = { workspace = true }
+chrono = { workspace = true }
+num_cpus = { workspace = true }
+shellexpand = { workspace = true }
+anyhow = { workspace = true }
+rand = { workspace = true }
+reqwest = { workspace = true }
+bb8 = { workspace = true }
+bb8-redis = { workspace = true }
+petgraph = { workspace = true }
+lsp-types = { workspace = true }
+pyo3 = { workspace = true, optional = true, features = ["auto-initialize"] }
+pyo3-async-runtimes = { workspace = true, optional = true }
+pyo3-stub-gen = { workspace = true, optional = true }
+pythonize = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+git2 = { workspace = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"

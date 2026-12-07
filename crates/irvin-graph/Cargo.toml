@@ -1,0 +1,54 @@
+[package]
+name = "irvin-graph"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Universal code dependency graph engine — multi-language parsing via tree-sitter (Python, JS/TS, Java, Go, Rust, Vue), live file watching, subgraph queries, and blast radius computation"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+documentation = "https://github.com/intellideep/irvin/core/docs"
+keywords = ["graph", "code-analysis", "tree-sitter", "dependencies", "enterprise"]
+categories = ["development-tools", "parsing", "algorithms"]
+
+[features]
+default = ["std"]
+std = []
+full = ["std"]
+
+[dependencies]
+irvin-core = { workspace = true, features = ["full"] }
+irvin-storage = { workspace = true, features = ["full"] }
+tokio = { workspace = true, features = ["full"] }
+async-trait = {workspace = true}
+petgraph = { workspace = true, features = ["serde-1"] }
+tree-sitter = {workspace = true}
+tree-sitter-python = {workspace = true}
+tree-sitter-javascript = {workspace = true}
+tree-sitter-typescript = {workspace = true}
+tree-sitter-java = {workspace = true}
+tree-sitter-go = {workspace = true}
+tree-sitter-rust = {workspace = true}
+notify = {workspace = true}
+walkdir = {workspace = true}
+ignore = {workspace = true}
+regex = {workspace = true}
+sha2 = {workspace = true}
+dashmap = {workspace = true}
+parking_lot = {workspace = true}
+tracing = {workspace = true}
+thiserror = {workspace = true}
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+ndarray = { workspace = true }
+time = {workspace = true}
+uuid = { workspace = true, features = ["v4"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"

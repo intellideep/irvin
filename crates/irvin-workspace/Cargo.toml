@@ -1,0 +1,45 @@
+[package]
+name = "irvin-workspace"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Workspace discovery and management — resolves project roots via .irvin.json markers, computes workspace hashes for cache isolation, handles path resolution, and coordinates filesystem sync operations"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_workspace"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-config = { workspace = true }
+irvin-core = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+tracing = {workspace = true}
+thiserror = {workspace = true}
+anyhow = {workspace = true}
+fs2 = {workspace = true}
+sha2 = {workspace = true}
+ignore = {workspace = true}
+dashmap = {workspace = true}
+hex = {workspace = true}
+dirs = {workspace = true}
+git2 = {workspace = true}
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

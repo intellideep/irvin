@@ -1,0 +1,54 @@
+[package]
+name = "irvin-lsp"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.75"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Language Server Protocol infrastructure — manages a pool of language-specific servers, caches symbol resolutions, enriches code navigation, and applies compiler-verified diffs safely"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_lsp"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-core = { workspace = true, features = ["full"] }
+irvin-graph = { workspace = true }
+irvin-inference = { workspace = true }
+irvin-config = { workspace = true }
+lsp-types = { workspace = true }
+lsp-server = { workspace = true }
+crossbeam-channel = { workspace = true }
+tokio = { workspace = true }
+async-trait = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+parking_lot = { workspace = true }
+dashmap = { workspace = true }
+moka = { workspace = true, features = ["future"] }
+nix = { workspace = true, features = ["signal", "process"] }
+colored = { workspace = true }
+fs2 = { workspace = true }
+futures = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = { workspace = true }
+irvin-storage = { path = "../irvin-storage", version = "1.0.0" }
+
+[features]
+circuit-breaker = ["irvin-core/circuit-breaker"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

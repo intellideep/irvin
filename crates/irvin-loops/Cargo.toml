@@ -1,0 +1,73 @@
+[package]
+name = "irvin-loops"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Autonomous execution loop engine — wraps agents in iterative plan-edit-validate-heal cycles with convergence detection, score thresholds, and automatic Git commit on success"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_loops"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-core = { workspace = true }
+irvin-config = { workspace = true }
+irvin-graph = { workspace = true }
+irvin-codegen = { workspace = true }
+irvin-planner = { workspace = true }
+irvin-stats = { workspace = true }
+irvin-git = { workspace = true }
+irvin-github = { workspace = true }
+irvin-context = { workspace = true }
+irvin-skills = { workspace = true }
+irvin-workspace = { workspace = true }
+irvin-memory = { workspace = true }
+irvin-providers = { workspace = true }
+irvin-pipeline = { workspace = true }
+irvin-inference = { workspace = true }
+irvin-healer = { workspace = true }
+irvin-search = { workspace = true }
+irvin-license = { workspace = true }
+irvin-changelog = { workspace = true }
+irvin-guardian = { workspace = true }
+irvin-storage = { workspace = true }
+irvin-sandbox = { workspace = true }
+irvin-lsp = { workspace = true }
+irvin-swarm = { workspace = true }
+irvin-engram = { workspace = true }
+regex = { workspace = true }
+dashmap = { workspace = true }
+colored = { workspace = true }
+rusqlite = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+tracing = {workspace = true}
+thiserror = {workspace = true}
+anyhow = {workspace = true}
+uuid = { workspace = true, features = ["v4"] }
+tokio-util = {workspace = true}
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"

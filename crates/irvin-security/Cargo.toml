@@ -1,0 +1,39 @@
+[package]
+name = "irvin-security"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Role-based access control engine — enforces admin-by-default permissions with four predefined roles (admin, developer, ci, readonly) for CI/CD pipelines and multi-tenant deployments"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_security"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-core = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+tracing = {workspace = true}
+thiserror = {workspace = true}
+anyhow = {workspace = true}
+parking_lot = {workspace = true}
+dashmap = {workspace = true}
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

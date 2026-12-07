@@ -1,0 +1,56 @@
+[package]
+name = "irvin-search"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Hybrid code search engine — fuses BM25 lexical matching with vector cosine similarity and code graph expansion for high-precision retrieval of functions, classes, and contextual code blocks"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-core = { workspace = true }
+irvin-inference = { workspace = true }
+irvin-graph = { workspace = true }
+irvin-pipeline = { workspace = true }
+irvin-config = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+tracing = {workspace = true}
+thiserror = {workspace = true}
+anyhow = {workspace = true}
+bm25 = {workspace = true}
+uuid = { workspace = true, features = ["v4"] }
+parking_lot = {workspace = true}
+dashmap = {workspace = true}
+regex = {workspace = true}
+ndarray = { workspace = true }
+usearch = { workspace = true, optional = true }
+async-trait = {workspace = true}
+futures = {workspace = true}
+petgraph = { workspace = true }
+
+[features]
+default = ["std"]
+hnsw = ["dep:usearch"]
+std = []
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+irvin-storage = { path = "../irvin-storage", version = "1.0.0" }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

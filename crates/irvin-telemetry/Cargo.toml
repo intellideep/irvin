@@ -1,0 +1,50 @@
+[package]
+name = "irvin-telemetry"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+repository = "https://github.com/intellideep/irvin"
+description = "Enterprise observability layer — exposes Prometheus metrics, OpenTelemetry trace export, engine health snapshots, and fire-and-forget recorders for compression, LLM, and cache events"
+license = "MIT"
+
+[features]
+default = ["std", "otlp"]
+std = []
+otlp = ["dep:opentelemetry-otlp", "dep:tracing-opentelemetry", "dep:opentelemetry_sdk"]
+circuit-breaker = ["irvin-core/circuit-breaker"]
+full = ["std", "otlp", "circuit-breaker"]
+
+[dependencies]
+irvin-core = { workspace = true, features = ["full"] }
+tokio = { workspace = true, features = ["full"] }
+axum = {workspace = true}
+prometheus = { workspace = true, features = ["process"] }
+once_cell = {workspace = true}
+parking_lot = {workspace = true}
+thiserror = {workspace = true}
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+chrono = { workspace = true, features = ["serde"] }
+tracing = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter", "json"] }
+tracing-opentelemetry = { workspace = true, optional = true }
+opentelemetry = {workspace = true}
+opentelemetry_sdk = { workspace = true, features = ["rt-tokio"], optional = true }
+opentelemetry-otlp = { workspace = true, features = ["grpc-tonic", "http-proto"], optional = true }
+
+[dev-dependencies]
+reqwest = { workspace = true, features = ["json"] }
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tower = { workspace = true, features = ["util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

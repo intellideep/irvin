@@ -1,0 +1,70 @@
+[package]
+name = "irvin-pipeline"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Context compression pipeline — orchestrates graph injection, skill recall, speculative decompression, and ONNX policy execution to maximize semantic density within LLM token budgets"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+keywords = ["llm", "compression", "context", "rag", "enterprise", "ssm"]
+categories = ["api-bindings", "asynchronous", "algorithms"]
+
+[features]
+default = ["std", "graph", "skills", "speculative"]
+std = []
+graph = []
+skills = ["dep:usearch", "dep:redis", "dep:bb8-redis"]
+speculative = []
+full = ["std", "graph", "skills", "speculative"]
+test-utils = ["irvin-inference/test-utils"]
+
+[dependencies]
+irvin-core = { workspace = true, features = ["full"] }
+irvin-inference = { workspace = true, features = ["full"] }
+irvin-graph = { workspace = true }
+irvin-contracts = { workspace = true }
+irvin-storage = { workspace = true }
+irvin-providers = { workspace = true }
+rusqlite = { workspace = true }
+usearch = { workspace = true, optional = true }
+redis = { workspace = true, features = ["tokio-comp", "connection-manager"], optional = true }
+ort = { workspace = true, features = ["load-dynamic", "ndarray"] }
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
+async-trait = {workspace = true}
+parking_lot = {workspace = true}
+thiserror = {workspace = true}
+tracing = {workspace = true}
+regex = {workspace = true}
+once_cell = {workspace = true}
+ndarray = { workspace = true }
+rand = {workspace = true}
+futures = {workspace = true}
+dashmap = {workspace = true}
+base64 = {workspace = true}
+uuid = { workspace = true }
+bb8 = { workspace = true }
+bb8-redis = { workspace = true, optional = true }
+
+[dev-dependencies]
+irvin-engine = { path = "../irvin-engine", version = "1.0.0" }
+irvin-config = { path = "../irvin-config", version = "1.0.0" }
+irvin-inference = { path = "../irvin-inference", version = "1.0.0", features = ["test-utils"] }
+irvin-core = { path = "../irvin-core", version = "1.0.0", features = ["full"] }
+irvin-storage = { path = "../irvin-storage", version = "1.0.0" }
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(feature, values(\"test-utils\"))"] }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

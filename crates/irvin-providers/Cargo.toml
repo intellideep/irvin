@@ -1,0 +1,74 @@
+[package]
+name = "irvin-providers"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Unified LLM provider abstraction — supports OpenAI, Anthropic, DeepSeek, Qwen, Gemini, Ollama, OpenRouter, and any OpenAI-compatible endpoint with streaming, caching, and secret management"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_providers"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-config = { workspace = true }
+irvin-graph = { workspace = true }
+irvin-inference = { workspace = true }
+irvin-telemetry = { workspace = true }
+irvin-core = { workspace = true }
+aes-gcm = { workspace = true }
+base64 = { workspace = true }
+hmac = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+pbkdf2 = { workspace = true, features = ["hmac"] }
+hostname = { workspace = true }
+whoami = { workspace = true }
+toml = { workspace = true }
+uuid = { workspace = true }
+dashmap = { workspace = true }
+ndarray = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+reqwest = { workspace = true, features = ["rustls-tls", "stream", "json"] }
+futures = {workspace = true}
+async-trait = {workspace = true}
+async-stream = { workspace = true}
+tracing = {workspace = true}
+thiserror = {workspace = true}
+regex = {workspace = true}
+rand = {workspace = true}
+keyring = { workspace = true, default-features = false, features = ["linux-native"] }
+arboard = {workspace = true}
+opener = {workspace = true}
+urlencoding = {workspace = true}
+dirs = {workspace = true}
+parking_lot = {workspace = true}
+anyhow = {workspace = true}
+tokio-util = { workspace = true }
+md5 = "0.7"
+
+[target.'cfg(not(target_os = "windows"))'.dependencies]
+machine-uid = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+bytes = { workspace = true }
+
+[features]
+circuit-breaker = ["irvin-core/circuit-breaker"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

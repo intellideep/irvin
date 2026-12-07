@@ -1,0 +1,46 @@
+[package]
+name = "irvin-risk"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+repository = "https://github.com/intellideep/irvin"
+description = "Blast radius risk assessment engine — scores code mutations from 0 to 100 based on dependency graph impact, branch protection rules, and technical debt to enforce human approval gates"
+license = "MIT"
+
+[lib]
+name = "irvin_risk"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-core = { workspace = true }
+irvin-graph = { workspace = true }
+irvin-lsp = { workspace = true }
+irvin-git = { workspace = true }
+irvin-contracts = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+tracing = {workspace = true}
+thiserror = {workspace = true}
+anyhow = {workspace = true}
+lsp-types = {workspace = true}
+colored = {workspace = true}
+async-trait = {workspace = true}
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+git2 = { workspace = true }
+irvin-storage = { path = "../irvin-storage", version = "1.0.0" }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

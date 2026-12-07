@@ -1,0 +1,82 @@
+[package]
+name = "irvin-swarm"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Multi-agent orchestration engine — spawns independent agents in isolated Git worktrees for parallel execution, semantic merge resolution, and blind cross-provider tournament judging"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_swarm"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-core = { workspace = true }
+irvin-config = { workspace = true }
+irvin-graph = { workspace = true }
+irvin-codegen = { workspace = true }
+irvin-planner = { workspace = true }
+irvin-git = { workspace = true }
+irvin-github = { workspace = true }
+irvin-context = { workspace = true }
+irvin-skills = { workspace = true }
+irvin-workspace = { workspace = true }
+irvin-memory = { workspace = true }
+irvin-providers = { workspace = true }
+irvin-inference = { workspace = true }
+irvin-pipeline = { workspace = true }
+irvin-guardian = { workspace = true }
+irvin-changelog = { workspace = true }
+irvin-healer = { workspace = true }
+irvin-license = { workspace = true }
+irvin-lsp = { workspace = true }
+irvin-storage = { workspace = true }
+irvin-sandbox = { workspace = true }
+irvin-contracts = { workspace = true }
+irvin-engram = { workspace = true }
+irvin-search = { workspace = true }
+ndarray = { workspace = true }
+async-trait = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+tracing = {workspace = true}
+thiserror = {workspace = true}
+anyhow = {workspace = true}
+uuid = { workspace = true, features = ["v4"] }
+dashmap = {workspace = true}
+deadpool = { workspace = true, features = ["managed"] }
+rusqlite = { workspace = true, features = ["bundled"] }
+chrono = { workspace = true, features = ["serde"] }
+parking_lot = {workspace = true}
+tokio-util = {workspace = true}
+ignore = {workspace = true}
+petgraph = { workspace = true }
+sha2 = { workspace = true }
+regex = { workspace = true }
+rand = { workspace = true }
+lsp-types = { workspace = true }
+git2 = { workspace = true }
+nix = { workspace = true, features = ["signal", "process"] }
+
+[features]
+default = ["engram"]
+engram = []
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = { workspace = true }
+futures = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

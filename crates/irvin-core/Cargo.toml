@@ -1,0 +1,65 @@
+[package]
+name = "irvin-core"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.75"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Enterprise foundation for I.R.V.I.N — high-performance context compression primitives, token accounting, circuit breaker patterns, and the core type system powering all 34 workspace crates"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+documentation = "https://github.com/intellideep/irvin/core/docs"
+keywords = ["llm", "compression", "context", "rag", "ai", "enterprise", "onnx"]
+categories = ["api-bindings", "asynchronous", "concurrency", "data-structures"]
+include = [
+    "src/**/*.rs",
+    "Cargo.toml"
+]
+
+[features]
+default = ["std", "serde"]
+std = []
+serde = ["dep:serde", "dep:serde_json", "ndarray/serde", "time/serde"]
+async = ["dep:async-trait", "dep:tokio"]
+tiktoken = ["dep:tiktoken-rs"]
+circuit-breaker = ["async"]
+stats = ["dep:rusqlite", "dep:parking_lot", "async"]
+full = ["std", "serde", "async", "tiktoken", "circuit-breaker", "stats"]
+
+[dependencies]
+thiserror = {workspace = true}
+serde = { workspace = true, features = ["derive", "rc"], optional = true }
+serde_json = { workspace = true, optional = true }
+async-trait = { workspace = true, optional = true }
+tokio = { workspace = true, features = ["sync", "time", "rt", "fs"], optional = true }
+time = { workspace = true, features = ["formatting", "parsing", "macros"] }
+url = {workspace = true}
+uuid = { workspace = true, features = ["v4"] }
+indexmap = {workspace = true}
+tracing = {workspace = true}
+regex = {workspace = true}
+anyhow = {workspace = true}
+ndarray = { workspace = true }
+tiktoken-rs = { workspace = true, optional = true }
+rusqlite = { workspace = true, features = ["bundled"], optional = true }
+parking_lot = { workspace = true, optional = true }
+
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+tempfile = {workspace = true}
+
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+multiple_crate_versions = "allow"
+missing-errors-doc = "allow"

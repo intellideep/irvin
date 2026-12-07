@@ -1,0 +1,45 @@
+[package]
+name = "irvin-config"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Four-level configuration precedence engine — resolves workspace settings from keyword arguments, .irvin.json, environment variables, and built-in defaults with secrets management via OS keychain"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_config"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-core = { workspace = true, features = ["async"] }
+tokio = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+toml = {workspace = true}
+tracing = {workspace = true}
+thiserror = {workspace = true}
+anyhow = {workspace = true}
+parking_lot = {workspace = true}
+bb8 = {workspace = true}
+bb8-redis = {workspace = true}
+redis = { workspace = true, features = ["tokio-comp", "connection-manager"] }
+keyring = {workspace = true}
+uuid = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+serde_json = {workspace = true}
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

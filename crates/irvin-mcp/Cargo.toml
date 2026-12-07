@@ -1,0 +1,53 @@
+[package]
+name = "irvin-mcp"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Model Context Protocol server — exposes Irvin's memory, engram, guardian, and historian subsystems as JSON-RPC tools over stdio for Claude Desktop, Cursor, Cline, and custom AI clients"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_mcp"
+crate-type = ["rlib"]
+
+[features]
+default = []
+llm-summary = ["irvin-engram/llm-summary"]
+
+[dependencies]
+irvin-core = { workspace = true, features = ["full"] }
+irvin-memory = { workspace = true }
+irvin-engram = { workspace = true }
+irvin-guardian = { workspace = true }
+irvin-historian = { workspace = true }
+irvin-inference = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "io-std", "macros"] }
+jsonschema = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+uuid = { workspace = true, features = ["v4"] }
+regex = { workspace = true }
+serde_yaml = { workspace = true }
+
+[dev-dependencies]
+irvin-storage = { path = "../irvin-storage", version = "1.0.0" }
+irvin-config = { path = "../irvin-config", version = "1.0.0" }
+irvin-graph = { path = "../irvin-graph", version = "1.0.0" }
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+tempfile = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

@@ -1,0 +1,55 @@
+[package]
+name = "irvin-healer"
+version = "1.0.0"
+edition = "2021"
+authors = ["IntelliDeep Labs <intellideeplabs@gmail.com>"]
+description = "Self-healing execution subsystem — diagnoses stacktraces, generates targeted patches, validates them inside a kernel-level sandbox, and iterates until the verification command exits cleanly"
+license = "MIT"
+repository = "https://github.com/intellideep/irvin"
+
+[lib]
+name = "irvin_healer"
+crate-type = ["rlib"]
+
+[dependencies]
+irvin-core = { workspace = true }
+irvin-sandbox = { workspace = true }
+irvin-graph = { workspace = true }
+irvin-inference = { workspace = true }
+irvin-search = { workspace = true }
+irvin-memory = { workspace = true }
+irvin-providers = { workspace = true }
+irvin-pipeline = { workspace = true }
+irvin-guardian = { workspace = true }
+irvin-storage = { workspace = true }
+irvin-config = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = {workspace = true}
+tracing = {workspace = true}
+thiserror = {workspace = true}
+anyhow = {workspace = true}
+parking_lot = {workspace = true}
+tokio-util = {workspace = true}
+ignore = {workspace = true}
+regex = {workspace = true}
+uuid = { workspace = true, features = ["v4"] }
+rusqlite = { workspace = true }
+lazy_static = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "macros", "rt-multi-thread"] }
+async-trait = { workspace = true }
+tempfile = {workspace = true}
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing-errors-doc = "allow"

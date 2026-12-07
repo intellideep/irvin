@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "original_path": "/path/to/project",
+  "workspace_hash": "auto-generated",
+  "git_enabled": true,
+  "auto_save": false,
+  "verify_command": "cargo test",
+  "preferred_editor": null,
+  "models_path": null,
+  "redis_url": null,
+  "workspace_id": null,
+  "sandbox_disabled": false,
+  "enable_lsp": true,
+  "subsystems": {
+    "lsp": {
+      "request_timeout_ms": 5000,
+      "health_check_interval_ms": 30000,
+      "max_restarts": 3,
+      "restart_backoff_base_ms": 2000,
+      "spawn_timeout_ms": 10000,
+      "init_timeout_ms": 15000,
+      "cache_max_entries": 5000,
+      "cache_time_to_idle_secs": 300,
+      "hybrid_query_timeout_ms": 3000,
+      "context_lsp_timeout_ms": 3000,
+      "enricher_lsp_timeout_ms": 500,
+      "enricher_concurrency_limit": 10
+    },
+    "healer": {
+      "default_max_attempts": 3,
+      "attempt_timeout_secs": 300,
+      "verify_command": "cargo test",
+      "snapshot_budget_bytes": 52428800,
+      "max_diff_storage_size": 8192,
+      "max_fallback_files": 5,
+      "max_keywords": 10,
+      "sandbox_max_memory_bytes": 2147483648,
+      "sandbox_max_processes": 64,
+      "sandbox_allow_network": false
+    },
+    "planner": {
+      "max_subplan_depth": 3,
+      "max_shell_command_length": 4096,
+      "default_shell_timeout_secs": 60,
+      "default_verify_timeout_secs": 120,
+      "max_task_retries": 3,
+      "shell_sandbox_max_memory_bytes": 536870912,
+      "shell_sandbox_max_processes": 32
+    },
+    "historian": {
+      "max_commits_to_scan": 5000,
+      "max_symbols_per_commit": 10,
+      "search_top_k": 20
+    },
+    "search": {
+      "max_postings_per_term": 5000,
+      "embedding_concurrency": 32,
+      "default_top_k": 10,
+      "default_alpha": 0.5,
+      "default_depth": 2,
+      "hnsw_connectivity": 16,
+      "hnsw_expansion_add": 200,
+      "hnsw_expansion_search": 200
+    },
+    "memory": {
+      "max_memories": 10000,
+      "default_top_k": 10,
+      "default_recall_confidence": 0.5,
+      "default_recall_importance": 0.3,
+      "default_recall_max_age_days": 90,
+      "default_recall_max_memories": 10
+    },
+    "background": {
+      "graph_debounce_secs": 1.5,
+      "memory_optimize_interval_secs": 600,
+      "search_update_interval_secs": 300,
+      "rule_reload_interval_secs": 300,
+      "historian_index_interval_secs": 600,
+      "historian_max_commits_per_tick": 5000,
+      "subscription_verify_interval_secs": 43200,
+      "subscription_verify_initial_delay_secs": 30,
+      "policy_integrate_interval_secs": 3600,
+      "shutdown_drain_timeout_secs": 5
+    },
+    "circuit_breaker": {
+      "redis_read":  { "failure_threshold": 5, "timeout_window_secs": 30, "retry_timeout_secs": 60,  "half_open_max_attempts": 1 },
+      "redis_write": { "failure_threshold": 3, "timeout_window_secs": 30, "retry_timeout_secs": 120, "half_open_max_attempts": 1 },
+      "llm":         { "failure_threshold": 3, "timeout_window_secs": 60, "retry_timeout_secs": 120, "half_open_max_attempts": 1 },
+      "lsp":         { "failure_threshold": 5, "timeout_window_secs": 30, "retry_timeout_secs": 60,  "half_open_max_attempts": 1 }
+    },
+    "git": {
+      "default_remote": "origin",
+      "ssh_key_names": ["id_ed25519", "id_rsa", "id_ecdsa", "id_dsa"],
+      "git_username_env": "GIT_USERNAME",
+      "git_password_env": "GIT_PASSWORD",
+      "auto_init": false,
+      "default_signature_name": "Irvin User",
+      "default_signature_email": "user@irvin.ai"
+    },
+    "github": {
+      "api_base_url": "https://api.github.com",
+      "service_name": "irvin",
+      "app_id_key": "github_app_id",
+      "installation_id_key": "github_installation_id",
+      "private_key_key": "github_private_key",
+      "owner_key": "github_owner",
+      "repo_key": "github_repo",
+      "jwt_lifetime_secs": 600
+    },
+    "prompt": {
+      "max_diff_lines": 200,
+      "max_related_snippets": 5,
+      "max_memories": 5,
+      "max_structural_blocks": 8,
+      "max_keywords_extracted": 10,
+      "max_code_preview_chars": 4000
+    },
+    "pipeline": {
+      "speculative_k_candidates": 3,
+      "speculative_base_temperature": 0.5,
+      "speculative_temperature_step": 0.5,
+      "speculative_base_tau": 0.45,
+      "speculative_ratio_penalty": 0.15,
+      "calibrator_base_tau": 0.45,
+      "calibrator_target_error_rate": 0.05,
+      "calibrator_window_size": 50,
+      "calibrator_gain": 2.0,
+      "calibrator_tool_success_weight": 0.3,
+      "integrity_fallback_threshold": 0.8,
+      "recent_blocks_always_keep": 3,
+      "speculative_truncation_token_limit": null
+    },
+    "swarm": {
+      "default_max_agents": 0,
+      "default_timeout_secs": 600,
+      "default_max_fix_attempts": 3,
+      "default_subgraph_depth": 3,
+      "judge_max_rounds": 3,
+      "judge_nash_tolerance": 0.01,
+      "judge_top_k_for_refinement": 2,
+      "judge_max_consecutive_regressions": 2,
+      "judge_regression_threshold": 0.01,
+      "judge_max_prompt_tokens": 1024
+    },
+    "providers": {
+      "gumroad_request_timeout_secs": 30,
+      "smart_router_cost_ceiling_usd": 0.05,
+      "smart_router_latency_capacity": 64,
+      "smart_router_default_latency_ms": 2000,
+      "smart_router_p95_latency_ms": 5000,
+      "retry_max_retries": 3,
+      "retry_base_delay_ms": 500,
+      "retry_max_delay_ms": 30000,
+      "retry_jitter": 0.15,
+      "multi_provider_daily_budget_usd": 0.0
+    }
+  }
+}
