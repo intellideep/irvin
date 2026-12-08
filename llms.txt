@@ -1113,18 +1113,18 @@ except IrvinBaseError as e:
 | Example | Description |
 |---------|-------------|
 | [01_hello_agent.py](example/01_hello_agent.py) | Basic agent execution, single instruction |
-| [02_hybrid_search.py](example/02_hybrid_search.py) | BM25 vs vector vs hybrid search comparison |
-| [03_code_graph_explorer.py](example/03_code_graph_explorer.py) | Graph navigation, dependency analysis |
+| [02_hybrid_search.ipynb](example/02_hybrid_search.ipynb) | BM25 vs vector vs hybrid search comparison |
+| [03_code_graph_explorer.ipynb](example/03_code_graph_explorer.ipynb) | Graph navigation, dependency analysis |
 | [04_self_healing_agent.py](example/04_self_healing_agent.py) | Healer loop: diagnose, patch, verify |
 | [05_autonomous_loop.py](example/05_autonomous_loop.py) | Iterative refactoring until tests pass |
 | [06_loop_with_custom_verifier.py](example/06_loop_with_custom_verifier.py) | External judge (ruff linter) |
 | [07_parallel_swarm.py](example/07_parallel_swarm.py) | Multi-agent parallel execution |
 | [08_tournament_with_judge.py](example/08_tournament_with_judge.py) | Blind tournament with cross-provider judge |
-| [10_engram_emotional_memory.py](example/10_engram_emotional_memory.py) | Biological memory with valence and decay |
+| [10_engram_emotional_memory.ipynb](example/10_engram_emotional_memory.ipynb) | Biological memory with valence and decay |
 | [11_skill_synthesis.py](example/11_skill_synthesis.py) | Pattern distillation from successes |
-| [12_memory_scoped_recall.py](example/12_memory_scoped_recall.py) | Contextual memory with file scoping |
-| [13_guardian_rules_enforcer.py](example/13_guardian_rules_enforcer.py) | Pre-commit rule validation |
-| [14_risk_blast_radius.py](example/14_risk_blast_radius.py) | Risk assessment before merge |
+| [12_memory_scoped_recall.ipynb](example/12_memory_scoped_recall.ipynb) | Contextual memory with file scoping |
+| [13_guardian_rules_enforcer.ipynb](example/13_guardian_rules_enforcer.ipynb) | Pre-commit rule validation |
+| [14_risk_blast_radius.ipynb](example/14_risk_blast_radius.ipynb) | Risk assessment before merge |
 | [15_sandboxed_execution.py](example/15_sandboxed_execution.py) | Kernel isolation tiers demonstration |
 | [16_github_pr_workflow.py](example/16_github_pr_workflow.py) | End-to-end: fix, test, commit, PR |
 | [17_mcp_server_stdio.py](example/17_mcp_server_stdio.py) | MCP server integration |

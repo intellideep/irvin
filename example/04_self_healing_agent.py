@@ -47,7 +47,7 @@ def run_test(test_path: Path) -> subprocess.CompletedProcess:
         [sys.executable, str(test_path)],
         capture_output=True,
         text=True,
-        cwd=str(test_path.parent),  # FIX: ensure import resolution
+        cwd=str(test_path.parent),
     )
 
 

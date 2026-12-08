@@ -8,13 +8,13 @@ This is the complete map of the I.R.V.I.N. example scripts. Each script demonstr
     The absolute basics. Boots an Irvin session, binds a Gemini-backed agent, and sends a single instruction to add docstrings. The engine plans the task, generates diffs, validates them, and writes the result to disk.
     *Use this when:* You want to see a single agent execute a goal, generate code, and report token usage and cost.
 
-*   [**02_hybrid_search.py**](02_hybrid_search.py)
+*   [**02_hybrid_search.ipynb**](02_hybrid_search.ipynb)
     Search strategies. Walks through BM25 (keyword), Vector (semantic), and Hybrid + Graph (combined signals) search on the same codebase.
     *Use this when:* You need to understand how the retrieval engine finds relevant code snippets and why hybrid search surfaces concepts without exact word matches.
 
 ## 🧠 Memory & Continuous Learning
 
-*   [**10_engram_emotional_memory.py**](10_engram_emotional_memory.py)
+*   [**10_engram_emotional_memory.ipynb**](10_engram_emotional_memory.ipynb)
     Biological memory. Stores memories with emotional valence and importance, applies Ebbinghaus decay, and reinforces or discards them with feedback.
     *Use this when:* You want to see how episodic engrams fade naturally over time unless reinforced by user interactions.
 
@@ -22,7 +22,7 @@ This is the complete map of the I.R.V.I.N. example scripts. Each script demonstr
     Pattern distillation. Records similar successful interactions into a sliding window and distills them into a reusable macro pattern.
     *Use this when:* You want the engine to automatically learn and apply coding patterns that worked in the past without manual prompting.
 
-*   [**12_memory_scoped_recall.py**](12_memory_scoped_recall.py)
+*   [**12_memory_scoped_recall.ipynb**](12_memory_scoped_recall.ipynb)
     Contextual indexing. Stores user preferences with priority and tags, then searches with and without a `file_path` filter to narrow down the context.
     *Use this when:* You want your agents to remember specific rules for specific files (e.g., exact currency math in billing, explicit exceptions in auth).
 
@@ -64,19 +64,19 @@ This is the complete map of the I.R.V.I.N. example scripts. Each script demonstr
 
 ## 🛠️ Code Intelligence & Safety
 
-*   [**03_code_graph_explorer.py**](03_code_graph_explorer.py)
+*   [**03_code_graph_explorer.ipynb**](03_code_graph_explorer.ipynb)
     Dependency mapping. Indexes the workspace with tree-sitter and walks the dependency graph outward from a seed symbol to measure the blast radius.
     *Use this when:* You need to trace callers, imports, and transitive dependencies before refactoring a core module.
 
-*   [**13_guardian_rules_enforcer.py**](13_guardian_rules_enforcer.py)
+*   [**13_guardian_rules_enforcer.ipynb**](13_guardian_rules_enforcer.ipynb)
     Pre-commit gates. Constructs synthetic diffs and evaluates them against Guardian regex policies in memory, blocking unsafe mutations.
     *Use this when:* You want to intercept AI-generated code and reject diffs that introduce forbidden patterns like `.unwrap()` in Rust.
 
-*   [**14_risk_blast_radius.py**](14_risk_blast_radius.py)
+*   [**14_risk_blast_radius.ipynb**](14_risk_blast_radius.ipynb)
     Impact scoring. Proposes a change to a public function and asks the risk engine to evaluate the modified lines based on the code graph.
     *Use this when:* You need to quantify the structural risk of a mutation and determine if human approval is required before merging.
 
-*   [**22_security_audit.py**](22_security_audit.py)
+*   [**22_security_audit.ipynb**](22_security_audit.ipynb)
     Vulnerability scanning. Feeds demo files containing hardcoded secrets, panics, and SQL injection risks to the Guardian validator.
     *Use this when:* You want to run a deterministic, read-only security audit to find known vulnerability classes before an agent touches the code.
 
@@ -100,7 +100,7 @@ This is the complete map of the I.R.V.I.N. example scripts. Each script demonstr
 
 ## 📊 Observability & History
 
-*   [**18_historian_narrative.py**](18_historian_narrative.py)
+*   [**18_historian_narrative.ipynb**](18_historian_narrative.ipynb)
     Timeline analysis. Waits for the background indexer, then asks natural-language questions about code evolution and reads the generated narrative.
     *Use this when:* You need to query Git history semantically to understand why a specific module or symbol changed over time.
 
