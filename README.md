@@ -375,18 +375,25 @@ session.security.check_permission("ci-bot", "git_write")  # raises if denied
 
 ## 💼 Open-Core & Licensing
 
-The Core engine is MIT-licensed and free for individual development and local workflows. You can run single-agent loops, Guardian rules, blast-radius analysis, the kernel sandbox, memory, and the MCP server on your own hardware at native speed with no phone-home — up to **200 premium LLM requests per day**.
+The Core engine is MIT-licensed and free for individual developers and local workflows. You can run **single-agent loops, Guardian rules, blast-radius analysis, the kernel sandbox, memory, and the MCP server** locally at native speed with **zero external telemetry**—including up to **200 premium LLM requests per day**.
 
-To let teams evaluate Pro workflows in staging or CI, advanced orchestration and scale features (`Swarm`, `Skill Synthesis`, `Advanced Graph Analysis`, `Parallel LSPs`, `Speculative Compression`, and `OTLP` export) run unrestricted during a **14-day evaluation trial**, after which they require an offline Pro or Enterprise license key.
+The Free tier includes soft quotas on select advanced subsystems:
+
+* **Skill Synthesis:** Up to 50 skills (unlimited in Pro)
+* **Healer:** Up to 10 self-correction attempts per session (unlimited in Pro)
+* **Graph Analysis:** Up to 10,000 nodes per query (unlimited in Pro)
+* **Autonomous Loops & Swarm:** Fully unlocked in Free, sharing the 200-request daily budget
+
+To let teams test Pro workflows in staging or CI, `Parallel LSPs`, `Speculative Compression`, and `OTLP` export are **hard-gated** behind a Pro license. You can run them unrestricted during a **14-day evaluation trial**, after which you'll need an offline license key.
 
 | Tier | License | Built for | What you get |
-| :--- | :--- | :--- | :--- |
-| **Core** | **MIT** (Free) | Individual developers and local workflows | Full Rust engine, single-agent `Loop` at native speed, single LSP, Guardian, Risk engine, Sandbox, Memory & Engrams, Historian, MCP server, SQLite audit, Git, Changelog, and **200 premium requests/day** (local Prometheus metrics always active). Includes a **14-day evaluation trial** of Pro features. |
-| **Pro** | Commercial Subscription | Production teams and CI/CD pipelines | Everything in Core with **unlimited premium requests**, plus `Swarm` orchestration, `Skill Synthesis`, `Advanced Graph Analysis`, `Parallel LSPs`, `Speculative Compression`, and `OTLP` telemetry export. Validated via an **offline license key**. |
-| **Enterprise** | Custom | Regulated orgs and large engineering teams | Everything in Pro, plus on-prem / air-gapped deployment, centralized RBAC & policy control plane, custom model hosting, and SLA support. |
+| --- | --- | --- | --- |
+| **Core** | **MIT** (Free) | Individual developers | Full Rust engine, single-agent `Loop`, Guardian, Risk, Sandbox, Memory, Engrams, Historian, MCP, SQLite audit, Git, Changelog, Swarm & Healer (with soft quotas), and **200 premium requests/day**. Includes a **14-day trial** of Pro features. |
+| **Pro** | Commercial Subscription | Production teams & CI/CD | Everything in Core with **unlimited premium requests** and **no quotas** on Skills, Healer, or Graph Analysis, plus `Parallel LSPs`, `Speculative Compression`, and `OTLP` telemetry export. |
+| **Enterprise** | Custom | Regulated organizations | Everything in Pro, plus on-prem/air-gapped deployment, a centralized RBAC & policy control plane, custom model hosting, and dedicated SLA support. |
 
 ```bash
-# Activates a signed offline key
+# Activate a signed offline license key
 irvin license activate <key>
 irvin license status
 ```
