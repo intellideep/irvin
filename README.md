@@ -58,10 +58,13 @@ Every edit passes four validation gates before touching disk. Every failure is d
 
 ## ⚡ Quickstart
 
-Setup takes about a minute. You need Python 3.10+, one LLM API key, and roughly 600 MB of free disk for the local ONNX models that `irvin init` downloads once.
+Setup takes about a minute. You need Python 3.9+, one LLM API key, and roughly 600 MB of free disk for the local ONNX models that `irvin init` downloads once.
 
 ```bash
 pip install irvin
+```
+
+```bash
 cd your-project
 irvin init
 export GEMINI_API_KEY="your-key"
@@ -75,25 +78,41 @@ from irvin import Agent, Provider, Secret, irvin_session
 
 
 async def main():
-    async with irvin_session(workspace=Path("./my-repo"), budget_usd=2.00) as session:
+    # irvin_session boots the Rust engine under the hood:
+    #   - loads SSM compression model
+    #   - opens local SQLite for memory, engrams, and audit logs
+    #   - starts the LSP pool for your language (auto-detected)
+    async with irvin_session(
+        workspace=Path("./my-repo"),  # target repository where the agent operates
+        budget_usd=2.00,  # stops the loop if exceeded
+    ) as session:
+        # Index the code graph
+        # Build the graph once per session before the agent inspects the repo:
+        # stores dependencies, symbols, imports, and call/inherit relationships.
+        # Scans Python, JS/TS, Java, Go, Rust
         await session.graph.index_repository()
 
+        # Declare an agent
         coder = Agent(
             session=session,
             provider=Provider.Gemini,
             api_key=Secret.env("GEMINI_API_KEY"),
             model="gemini-3.8-flash",
-            name="ada",
-            budget_usd=0.50,
+            name="ada",  # human-readable ID for logs and events
+            budget_usd=0.50,  # per-agent cap (cannot exceed session budget)
         )
 
+        # Run an autonomous loop and observe
+        # Executes: Plan → edit → LSP validate → Guardian check → Risk score → Sandbox verify → commit
+        # On failure, the Healer attempts self-correction up to max_iterations or until verify_command passes.
         loop = coder.as_loop(
-            max_iterations=10,
-            threshold=85,
-            verify_command="pytest tests/ -q",
-            auto_commit=True,
+            max_iterations=10,  # max iterations before aborting
+            threshold=85,  # minimum score (0-100) to count as solved
+            verify_command="pytest tests/ -q",  # command that must pass in the sandbox
+            auto_commit=True,  # auto-commit upon convergence
         )
 
+        # Iterate until convergence or failure
         report = await loop.run("Refactor PaymentGateway to support Stripe webhooks")
         print(f"✅ Converged: {report.success} | Score: {report.best_score}/100")
 
